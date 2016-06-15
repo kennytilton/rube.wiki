@@ -13,7 +13,7 @@ ie, We laugh at Rube Goldberg Machines...
 
 ![automatic back scratcher](https://github.com/kennytilton/rube/blob/master/resources/identica/source/resource/identica/mmedia/rube_back11.gif) 
 
-...but when it comes to running autonomously they have our software models beat: we have to write the code that moves our application models forward, something tedious and error-prone and of which we are unaware because it is the only paradigm for model building we know.
+...but when it comes to running autonomously they have our software models beat: we have to write the code that moves our application models forward, something tedious and error-prone and of which we are unaware because it is the only paradigm we know.
 
 Qxia applies Rube (ne Cells) abstract modelling to the qooxdoo mobile JS library so we can build mobile apps with the support of the expressiveness and simplicity of the dataflow model.
 
