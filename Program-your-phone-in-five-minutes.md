@@ -9,7 +9,7 @@ Before diving in, some Jekyll & Hyde disclaimers to help you decide if you want 
 * _Hyde:_ I have been coding Clojure for over two months; coding and style suggestions are extremely welcome
 * _Jekyll:_ Common Lisp Cells is crazy mature and gets like one bug fix a year if that, and in creating Cells for Clojure I did a literal translation to inherit that reliability
 * _Hyde:_ I did add some capabilities such as standalone Cells and Cell-specific observers and change detection so issues might arise
-* _Jekyll:_ qooxdoo is terrific: clearly written, extensively featured, fast, and mature. The desktop version supports this extensive [expert Algebra tutor web app](http://tiltonsalgebra.com).
+* _Jekyll:_ qooxdoo is terrific: clearly written, extensively featured, fast, and mature. If you have Python installed you can complete have their [qx.Mobile](http://manual.qooxdoo.org/5.0.1/pages/mobile.html) ["Getting Started"](http://manual.qooxdoo.org/5.0.1/pages/mobile/getting_started.html) running with like two commands, and their build process is not a process, it is one short command.  The desktop version supports this extensive [expert Algebra tutor web app](http://tiltonsalgebra.com).
 * _Hyde:_ I _am_ seeing issues, such as drawers that do not mask underlying widgets or (in the case of the bottom drawer) are always open. Might be me because..
 * _Jekyll:_ Issues aside, Qxia seems OK on the preview app we will be seeing shortly
 * _Hyde:_ I am just hacking and slashing at Qxia to give Cells a stage on which to show its stuff, and will look at wrapping ReactJs or extending an existing Clojure+ReactJS solution to see if Cells is better off extending one of those. But Qxia will get its own Git repo/Clojar and further development if my public demands it
@@ -18,6 +18,29 @@ Before diving in, some Jekyll & Hyde disclaimers to help you decide if you want 
 
 OK, let us begin. I expect to be bashing away at the code and breaking things steadily, so the plan is to tag commits as I go and then reference them in prominent headers. Sadly, I see no way around `git pull origin master --tags` to get those (pulling alone has not worked for me, though I get all tags when I clone).
 
-Let us see if that works:
+Let us see if that works. We begin by cloning the repository anywhere you like:
+````bash
+git clone https://github.com/kennytilton/rube.git
+````
+
+...moving into that directory:
+```
+cd rube
+```
+
+and checking out `qxiapreview`:
+````bash
+git checkout qiapreview
+````
 
 #### Tag qxiapreview -- A widget showcase you can view in your browser
+Please now open this file in your browser (I have tested Chrome and FireFox on Ubuntu), adjusting the path to match where you cloned the repo. Or do what I do: navigate to the index.html in my file browser and open it from there.
+````
+file:///home/kenneth/temp/rube/resources/identica/build/index.html
+````
+With luck we are both now looking at...
+
+![Hello Mobile landing page](https://github.com/kennytilton/rube/blob/master/resources/identica/source/resource/identica/mmedia/hello-mobile-lander.png)
+
+If not, I forgot to say...
+> Please let me know of _any_ problems following this tutorial.
