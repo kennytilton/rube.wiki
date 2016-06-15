@@ -33,7 +33,7 @@ and _still on the master branch_ check out the _tag_ `qxiapreview`:
 git checkout qiapreview
 ````
 
-#### Tag qxiapreview -- A widget showcase you can view in your browser
+### Tag qxiapreview -- A widget showcase you can view in your browser
 Please now open this file in your browser (I have tested Chrome and FireFox on Ubuntu), adjusting the path to match where you cloned the repo. Or do what I do: navigate to the index.html in my file browser and open it from there.
 ````
 file:///home/kenneth/temp/rube/resources/identica/build/index.html
@@ -45,9 +45,11 @@ With luck we are both now looking at...
 If not, I forgot to say...
 > Please let me know of _any_ problems following this tutorial.
 
-Speaking of problems, this is a long shot but if you have Cordova installed and have worked through their "Getting Started" successfully, this might just let you play with widget demo on your Android device (I have tested with a phone and tablet each a few years old.
+Speaking of problems, this is a long shot but if you have Cordova installed and have worked through their ["Creating your first app"](http://cordova.apache.org/docs/en/latest/guide/cli/index.html) successfully _on Android_, this might just let you play with the widget demo on your Android device (I have tested with a phone and tablet each a few years old).
 
-First
+This is worth it: I find the app behaves better on the device than in a browser.
+
+First...
 ````
 Attach your Android device to a USB port on your computer.
 ````
@@ -72,3 +74,9 @@ cordova emulate
 ````
 
 _Now_ after quite a delay you might see the app appear.
+
+#### A look under the hood
+[Note that we are still on tag `qxiapreview`.]
+If you have poked around a bit you have seem some terribly unsurprising behavior. The main effort to date has been making peace with qx.Mobile in re all the things a good UI programmer needs to do, such as initializing a radio group to have other than the default (first) item selected when the user gets to the group, such that the Qxia programmer...let me digress.
+
+> The spirit of all my many Cells Inside(tm) UI frameworks wrapping everything from Windows GDT to OpenGL to TCL/Tk and now qx.Mobile is to (a) make life vastly easier for the programmer (b) without getting between them and the wrapped library. This is done by handling boilerplate and solving library quirks and hiding those behind the API, but by otherwise exposing library features such that the library documentation also documents the wrapper. qx.Mobile classes -- did I mention it has its own OO atop JS? -- qx.Mobile classes and slots map isomorphically to Qxia types and keys.
