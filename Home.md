@@ -1,6 +1,6 @@
 # Rube
 ######(and for now, Qxia)
-A pure dataflow aka FRP aka reactive library for building application models that run by themselves, on Clojure or Clojurescript thanks. 
+A pure dataflow aka FRP aka reactive library for building application models that run by themselves, on Clojure or Clojurescript. 
 
 #### The Name
 It seems no longer to be the case, but at one time the rules for the annual Rube Goldberg contest (https://www.rubegoldberg.com/contests/) included one beautifully written rule I will try not to butcher:
@@ -24,7 +24,7 @@ If you are curious about how Cells differs from "lifting" FRP such as [FrTime](h
 1. In Cells, if I have a rule that calls a conventional function and that function reads another Cell using the standard reader `c-get` provide by the Cells API, a dependency is established. The Javelin reader cannot be called lexically outside a formula, so any dependency desired must be referenced lexically in the formula itself.
 1. If the formula for X is `(if A B C)` where each capital letter represents a Cell, and A is true, then the rule will not fire if C changes. If A goes to false, the rule will fire and then not fire should B change. Javelin establishes dependencies on any other cell lexically referenced.
 
-This is not to say Javelin is not a mad cool library. #2 above probably does not matter for simple GUI rules and  #1 above was true of Cells for ages (and not much of a problem) until some wise Lisper opened my eyes to the magic of Common Lisp special variables (Clojure [dynamic vars](https://clojuredocs.org/clojure.core/binding)).
+This is not to say Javelin is not a mad cool library (it is). #2 above probably does not matter for simple GUI rules and  #1 above was true of Cells for ages (and not much of a problem) until some wise Lisper opened my eyes to the magic of Common Lisp special variables (Clojure [dynamic vars](https://clojuredocs.org/clojure.core/binding)).
 
 If you are wondering how Qxia/Cells differs from ReactJS, Cells covers the model as well as the view. This entire [Algebra site](http://tiltonsalgebra.com) including the expert math engine is one big spreadsheet. In fact, with a few hundred lines of glue Cells can even connect the application with the database. Search [here](http://smuglispweeny.blogspot.com/2008/03/my-biggest-lisp-project.html) for "metaclass".
 
