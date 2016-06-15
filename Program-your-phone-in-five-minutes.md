@@ -88,17 +88,20 @@ If you have poked around a bit you have seem some terribly unsurprising connecte
 
 #### The face that launched a thousand clicks
 If you followed the hint on the landing page and clicked the face, you saw several things follow from the resulting UI event:
+
 1. The face changed
 1. The background color changed
 1. The message above the face changed in style and content
 
 Let us look at the code. Here are some notes to help you make sense of it:
 * `me` is a shorter version of `this` or `self` and works the same
+* `(qxme X)` is the qx.Mobile JS object wrapped by the Qxia model X
+* `:par` is short for parent, and yes, children know their parent. Singular intentional. Whassat, a DAG? Watch out, btw, for a `(mypa)` macro soon expanding to `(:par @me)`, though more often these days I navigate to related widgets via `fget` and its derivatives, functions that search the DAG for other models by name or type and eventually I am sure by an arbitrary matching function.
 * `c-in` is a function that creates an input cell to be associated with a property of a `model`, which itself is pretty much just a map in an atom. Input cells are ones that can be set by procedural code, and are how we get data into our models. (It cannot be formulas all the way down.)
 * `c?` produces a formula cell, one that calculates its first result when a model gets instantiated and then recalculates its value when other cells it consults change
 * `group` is a macro that expands to `(qx-make ::qxty/m.Group ..etc..)` where "etc" includes the boilerplate for  gathering the following forms as children of the group
 * keywords `css-class`, `mood`, `drawing`, and `listeners` are Qxia-specific
-* `(md-get <model> <slot>)` is the property reader of a model that cooperates with the Cells plumbing. Look for that to be reduced to `(mgt <clot> <model>)` soon, but for now I do not want to hide so much as to make the mechanism opaque.
+* `(md-get <model> <slot>)` is the property reader of a model that cooperates with the Cells plumbing. Look for that to be reduced to `(mgt <slot> <model>)` soon, but for now I do not want to hide too much and make the code too opaque.
 
 And now the code, en masse, but showing just the first two children of the group since the others do not follow the `mood` of the group in any way:
 
@@ -130,7 +133,7 @@ And now the code, en masse, but showing just the first two children of the group
                           :happy :whatever
                           :whatever :sad)))}))
 ````
-As the preamble notes suggested, the above form returns an atom with (a) a map inside and (b) `meta` with `::qxty/m.Mobile` as the `:type`. Let us call such beasts "models of type m.Group". Code not shown will add this model as the child of some larger model, leading eventually up to a page (`m.NavigationPage`) and then our app (`m.Mobile`).
+As the preamble notes suggested, the above form returns an atom (a) containing a map and (b) `meta` with `::qxty/m.Mobile` as the `:type`. Let us call such beasts "models of type m.Group" or just "m.Groups". Code not shown will add this model as the child of some larger model, leading eventually up to a page (`m.NavigationPage`) and then our app (`m.Mobile`).
 
 Aw, shucks, let us just look at the `group` macro (in tiltontec.qxia.macros):
 
@@ -149,7 +152,7 @@ This is a macro because `(c?kids...)` expands to `(c? (the-kids ...))` and `the-
      (remove nil? (flatten (list ~@tree)))))
 ````
 
-OK, back to the fun stuff, the dataflow.
+We need not dwell now on those details. Back to the fun stuff, the dataflow.
 
 The only input to this simple model/spreadsheet is the mood of the group, and it starts out as `:whatever`:
 ````
@@ -157,9 +160,24 @@ The only input to this simple model/spreadsheet is the mood of the group, and it
             :mood (c-in :whatever)] 
       ..etc..
 ````
+Recall that `c-in` creates a so-called "input" cell akin to spreadsheet cells where one plays "what if?" with different values such as the prime rate to see how the rest of the spreadsheet model plays out.
 
-Why is the background green?
+Spreadsheets get these inputs from a user typing. With Cells Inside(tm) UI frameworks, things are about the same:
+
+````javascript
+      (qx-make ::qxty/m.Canvas
+        ....
+        :listeners {"click"
+                    (fn [e me]
+                      (md-reset! (:par @me) :mood
+                        (case (md-get (:par @me) :mood)
+                          :sad :happy
+                          :happy :whatever
+                          :whatever :sad)))})
 ````
+OK, the user here is not exactly _deciding_ the input, but they are triggering it with good old procedural code state change. Now why is the starting background green?
+
+````javascript
       (qx-make ::qxty/m.Canvas
         ...
         :css-class (c? (case (md-get (:par @me) :mood)
@@ -167,7 +185,7 @@ Why is the background green?
                          :happy "hot"
                          :whatever "mild"))
 ````
-...and over in our cleverly named `style.css` we have:
+...and over in our cleverly named `style.css` in `rube/resources/identica/source/css/ we have:
 ````css
 .mild {
   background-color: forestgreen;
@@ -175,7 +193,7 @@ Why is the background green?
 ````
 So as soon as canvas model springs to life it calculates its `css-class` and decides it is :mild since the :mood of the group is :whatever. Simple, right? 
 
-No? How did recalculating a property actually change the css applied to our canvas? Enter observers, via the `observe` multi-method specialized on the model property name and type:
+No? Right. How did recalculating a property actually change the css applied to our canvas? Enter observers, via the `observe` multi-method specialized on the model property name and type:
 
 ````javascript
 (defmethod observe [:css-class ::qxty/qx.Object]
@@ -198,7 +216,133 @@ No? How did recalculating a property actually change the css applied to our canv
           (when-not (empty? gained)
             (.addCssClasses (qxme me) (clj->js (vec gained)))))))))
 ````
-What a lot of code to, when something's `:css-class` changes, to remove lost classes and add the gained. But it is done and we can forget it and just declaratively compute our CSS classes.
+What a lot of code to add/remove lost/gained classes when something's `:css-class` changes. But it is done and we can forget it and just declaratively compute our CSS classes. [And I would love to see how a Clojurian would reduce that to like three lines.]
+
+> Oops. I forgot to explain `with-integrity`. That is rather hairy, so let me address that below so we do not lose our flow. For now suffice to say some delicate choreography can be needed to drive a complex procedural framework from a declarative, non-deterministic library such as Cells.
+
+The text above the canvas changes content and style all at once:
+````javascript
+      (qx-make ::qxty/m.Html
+        :css-class "face-label"
+        :html (c? (let [m (md-get (:par @me) :mood)]
+                    (case m
+                      :happy "<h1>Hi mom!</>"
+                      :sad "<i>Uh-oh</>"
+                      "<h3>hmmmm...</>"))))
+````
+The face-label CSS keeps the html widget height fixed so things do not bounce around as the html changes and assumes different natural heights:
+````css
+.face-label {
+  min-height : 50px;
+}
+````
+Well this is getting boring. Let us digress a bit to address an important concern.
+### I do declare!
+Right, the declarative thing. Incredibly important, expressive, reliable, and transparent. Why is that damn thing green? Look at the rule. Now you know. ReactJS does this by diffing a DOM DSL, Cells does it by always knowing exactly what changed and hitting just those observers. And it ain't just properties of models.
+
+This simple example does not require it, but elsewhere we have the model population itself, the DAG, changing as new inputs propagate through the dependency graph. If you manage to hack the login on the landing page you will arrive at a page with dynamic DOM:
+
+````javascript
+      (hbox [:name :stuff
+             :translateY 72
+             :css-class ["notsobig"]]
+          (if (md-get (fget :greeter me) :greet?)
+            (label "<h1>hello, world</>"
+              :css-class "cool"
+              :translateX 200
+              :translateY 100)
+            (image "identica/mmedia/earth-from-moon.jpg")))
+````
+Translation: as the `:greet?` property of the widget named `:greeter` toggles between `true` and `false`, the DOM under the `hbox` (horizontally laid out box of widgets) named `:stuff` changes and an observer (on the so-called `:kids` slot hidden here by the `hbox` macro) takes care of adding and removing the qx.Mobile widgets from the `hbox` container. Whew!
+
+I have not gotten this far with the Clojure version, but over in the Common Lisp version I have a class called `family-values` that has an intermediate Cell for `kid-values` and a generic rule that efficiently computes gained/lost `:kids` so if just one comes/goes the rest need not be re-generated.
+
+So, yeah, declarative and efficient, not by diffing, but by knowing what changed all the way up and down. End of digression.
+#### The Face
+The last concern is how the face changes. To be honest, this introduces just one nre trick:
+````javascript
+      (qx-make ::qxty/m.Canvas
+        ...
+        :drawing (c? (mood-face me)) )
+````
+Beezelbub! That does not reference any other Cell -- how is it producing different faces as the mood changes?! We better look at `mood-face`:
+
+````javascript
+(defn mood-face [me]
+  (let [mood (md-get (:par @me) :mood)]
+    (fn [me]
+      (let [ctx (.getContext2d (qxme me))]
+        (.clearRect ctx 0 0 300 300)
+
+        (aset ctx "strokeStyle"
+          (case mood
+            :happy "#FF0"
+            :sad "#F00"
+            :whatever "#000"))
+
+        (aset ctx "lineWidth" 3)
+
+        (.beginPath ctx)
+        (.arc ctx 75 85 50 0 (* 2 Math.PI)  true)
+        (case mood
+          :sad (do
+                 (.moveTo ctx 60 110)
+                 (.arc ctx 75 110 15 Math.PI 0 false))
+          :whatever (do
+                      (.moveTo ctx 55 110)
+                      (.lineTo ctx 95 110))
+          :happy (do
+                   (.moveTo ctx 110 85)
+                   (.arc ctx 75 85 35 0 Math.PI false)))
+
+        (.moveTo ctx 65 75)
+        (.arc ctx 60 75 5 0 (* 2 Math.PI) true)
+        (.moveTo ctx 95 75)
+        (.arc ctx 90 75 5 0 (* 2 Math.PI) true)
+        (.stroke ctx)))))
+````
+Now you know why it is in its own function. 
+
+So why are we getting different faces as the mood changes? We have to look closely, but right up front we see:
+````javascript
+(defn mood-face [me]
+  (let [mood (md-get (:par @me) :mood)]
+    ...))
+````
+As promised, dependencies are established dynamically -- not lexically -- by reading another Cell using the `c-get` or `md-get` API functions.
+
+The astute reader will note that we could just as easily have coded:
+````javascript
+      (qx-make ::qxty/m.Canvas
+        ...
+        :drawing (c? (mood-face me (md-get (:par @me) :mood))))
+````
+... but that is beside the point, and this use case arose naturally when I decided to break out all the drawing code into its own function and just happened to break out the Cell read along with the rest of the code, so the nice thing is that I did not have to burn brain cycles on preserving the dependency when refactoring.
+
+I am sure this is getting tedious, but how did the face actually get redrawn? You guessed it. An observer on the `:drawing` slot:
+````javascript
+(defmethod observe [:drawing ::qxty/m.Canvas]
+  [_ me new-fn _ _]
+  (when new-fn
+    (with-integrity [:client [:2-post-make-qx me]]
+      (new-fn me))))
+````
+Too easy? But there is that `with-integrity` pixie dust again. What gives?
+
+First, "integrity" is a callback (in the standup comedy sense) to what I called "data integrity in [the Cells Manifesto](http://smuglispweeny.blogspot.com/2008/02/cells-manifesto.html), which I reprise here:
+
+#### Data Integrity
+When application code assigns to some input cell X, the Cells engine guarantees:
+* recomputation exactly once of all and only state affected by the change to X, directly or indirectly through some intermediate datapoint. note that if A depends on B, and B depends on X, when B gets recalculated it may come up with the same value as before. In this case A is not considered to have been affected by the change to X and will not be recomputed.
+* recomputations, when they read other datapoints, must see only values current with the new value of X. Example: if A depends on B and X, and B depends on X, when X changes and A reads B and X to compute a new value, B must return a value recomputed from the new value of X.
+* similarly, observers must see only values current with the new value of X; and
+* a corollary: should an observer SETF a datapoint Y, all the above must happen with values current with not just X, but also with the value of Y /prior/ to the change to Y.
+* observer code must see only values current with X and not any values current with some subsequent change to Y queued by an observer
+
+Now back to `(with-integrity [:client [:2-post-make-qx ...etc]`. Data integrity is achieved by processing various internal Cell steps in discrete queues dedicated to different types of activities. When wrapping things like Tcl/Tk and qooxdoo, it became necessary to sub-group the activities where we talked to the wrapped frameworks. Without going into too much detail, `(with-integrity [:client [:2-post-make-qx ...etc]` translates to a direction to the Cells engine that translates to this:
+> After you have propagated a change through the model and observed all the Cell changes and now are processing these actions aimed at the client frame work, take care of this bad boy during the third phase after qooxdoo widgets have been instantiated and spliced into the qooxdoo widget structure.
+
+The good news is that the Qxia user should not have to worry about this stuff until they have reached the black belt stage and want to.
 
 
 
