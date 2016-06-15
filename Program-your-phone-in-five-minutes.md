@@ -73,10 +73,14 @@ cd rube/cordo
 cordova emulate
 ````
 
-_Now_ after quite a delay you might see the app appear.
+_Now_ after quite a delay you might see the app appear. 
+
+And right away we see as promised a glitch, one that appears in the web version, an emulator, or on my phone: the carousel panels are a whisker more narrow than the carousel thinks. When on the first panel I see a dozen pixels of the second. When I swipe (mouse or finger) to the second panel, that same region is clipped on the left. I burnt thirty minutes trying to make this go away then just tossed it into [PivotalTracker](https://www.pivotaltracker.com/story/show/121597957).
 
 #### A look under the hood
 [Note that we are still on tag `qxiapreview`.]
-If you have poked around a bit you have seem some terribly unsurprising behavior. The main effort to date has been making peace with qx.Mobile in re all the things a good UI programmer needs to do, such as initializing a radio group to have other than the default (first) item selected when the user gets to the group, such that the Qxia programmer...let me digress.
 
-> The spirit of all my many Cells Inside(tm) UI frameworks wrapping everything from Windows GDT to OpenGL to TCL/Tk and now qx.Mobile is to (a) make life vastly easier for the programmer (b) without getting between them and the wrapped library. This is done by handling boilerplate and solving library quirks and hiding those behind the API, but by otherwise exposing library features such that the library documentation also documents the wrapper. qx.Mobile classes -- did I mention it has its own OO atop JS? -- qx.Mobile classes and slots map isomorphically to Qxia types and keys.
+If you have poked around a bit you have seem some terribly unsurprising connected behavior where one action effects something else. The main effort to date has been making peace with qx.Mobile in re all the things a good UI programmer needs to do, such as initializing a radio group to have other than the default (first) item selected when the user gets to the group, such that the Qxia programmer...let me digress.
+
+> The spirit of all my many Cells Inside(tm) UI frameworks wrapping everything from Windows GDT to OpenGL to TCL/Tk and now qx.Mobile is to (a) make life vastly easier for the programmer (b) without getting between them and the wrapped library. (a) is done not just with the datflow win, but also by hiding boilerplate and solutions to library quirks and behind the API. (b) is achieved by otherwise exposing library features such that the library documentation also documents the wrapper: qx.Mobile classes and slots map isomorphically to Qxia types and keys. Anyway, the trivial behavior you see implemented in this widget demo tool does not reflect the work that has gone into solving for the developer the problems we face when trying to give the user a truly friendly experience. Now for that look under the hood.
+
