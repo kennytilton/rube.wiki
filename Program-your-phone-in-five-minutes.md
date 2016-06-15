@@ -28,7 +28,7 @@ git clone https://github.com/kennytilton/rube.git
 cd rube
 ```
 
-and checking out `qxiapreview`:
+and _still on the master branch_ check out the _tag_ `qxiapreview`:
 ````bash
 git checkout qiapreview
 ````
@@ -44,3 +44,31 @@ With luck we are both now looking at...
 
 If not, I forgot to say...
 > Please let me know of _any_ problems following this tutorial.
+
+Speaking of problems, this is a long shot but if you have Cordova installed and have worked through their "Getting Started" successfully, this might just let you play with widget demo on your Android device (I have tested with a phone and tablet each a few years old.
+
+First
+````
+Attach your Android device to a USB port on your computer.
+````
+Now starting from the `rube` directory at the bash prompt:
+````bash
+cd cordo
+cordova run android
+````
+
+Give it a minute while it works up to sth like "LAUNCH SUCCESS" in the console, then keep an eye on your device. It can take twenty seconds or so to bring up the app.
+
+You can also try the emulator, though that is so much harder I just use my device. The sequence I follow is, again starting from the `rube` directory at a bash prompt:
+````bash
+cd cordo
+cordova emulate android
+````
+
+With luck a device emulator appears but nothing more. Now move to a different bash screen and similarly:
+````bash
+cd rube/cordo
+cordova emulate
+````
+
+_Now_ after quite a delay you might see the app appear.
