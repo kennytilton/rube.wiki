@@ -337,6 +337,10 @@ Now back to `(with-integrity [:client [:2-post-make-qx ...etc]`. Data integrity 
 > After you have propagated a change through the model and observed all the Cell changes and now are processing these actions aimed at the client frame work, take care of this bad boy in the third phase dedicated to actions that must run after qooxdoo widgets have been instantiated and spliced into the runtime widget hierarchy.
 
 The good news is that the Qxia user should not have to worry about this stuff until they have reached the black belt stage and want to.
+### Yikes!
+Well, that was a bit more than I intended at the outset. But I have been through dozens of tutorials over the past couple of months and they all remind me of HeathKits: I follow the instructions and end up with something wonderful and have learned nothing because I was just following instructions. That's my story and I am sticking to it.
+
+Ready to [build a mobile app from scratch](https://github.com/kennytilton/rube/wiki/Your-first-Qxia-mobile-app,-from-scratch) with ClojureScript and Qxia?
 
 
 
