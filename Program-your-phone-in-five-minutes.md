@@ -22,12 +22,10 @@ Let us see if that works. We begin by cloning the repository anywhere you like:
 ````bash
 git clone https://github.com/kennytilton/rube.git
 ````
-
 ...moving into that directory:
 ```
 cd rube
 ```
-
 and _still on the master branch_ check out the _tag_ `qxiapreview`:
 ````bash
 git checkout qiapreview
@@ -59,7 +57,6 @@ Now starting from the `rube` directory at the bash prompt:
 cd cordo
 cordova run android
 ````
-
 Give it a minute while it works up to sth like "LAUNCH SUCCESS" in the console, then keep an eye on your device. It can take twenty seconds or so to bring up the app.
 
 You can also try the emulator, though that is so much harder that in practice I just use my device. The sequence I follow is, again starting from the `rube` directory at a bash prompt:
@@ -67,17 +64,14 @@ You can also try the emulator, though that is so much harder that in practice I 
 cd cordo
 cordova emulate android
 ````
-
 With luck a device emulator appears but nothing more. Now move to a different bash screen and similarly:
 ````bash
 cd rube/cordo
 cordova emulate
 ````
-
 _Now_ after quite a delay you might see the app appear. 
 
 And right away we see (as promised) a glitch: the carousel panels are a whisker more narrow than the carousel thinks. On the first panel I see a dozen pixels of the second along the right edge. When I swipe left (mouse or finger) to the second panel, that same region is clipped on the left. I burned thirty minutes trying to make this go away then just tossed it into [PivotalTracker](https://www.pivotaltracker.com/story/show/121597957) (another good place for bug reports).
-
 #### A look under the hood
 [Note that we are still on tag `qxiapreview`.]
 
@@ -86,7 +80,6 @@ If you have poked around a bit you have seem some terribly unsurprising connecte
 > The spirit of all my many Cells Inside(tm) UI frameworks wrapping everything from Windows GDT to OpenGL to TCL/Tk and now qx.Mobile is to (a) make life vastly easier for the programmer (b) without getting between them and the wrapped library. (a) is achieved not just with the dataflow win, but also by hiding boilerplate and solutions to library quirks behind the Qxia API. (b) is achieved by otherwise exposing library features such that the library documentation also documents the wrapper: qx.Mobile classes and slots map isomorphically to Qxia types and keys. Anyway, the trivial behavior you see implemented in this widget demo tool does not reflect the work that has gone into solving for the developer the problems we face when trying to give the user a truly friendly experience. That said, qx.Mobile is a big library so much more such work will be needed if we decide to get serious about Qxia.
 
 Now for that look under the hood.
-
 #### The face that launched a thousand clicks
 If you followed the hint on the landing page and clicked the face afew times, you saw several things follow from the resulting UI events:
 
@@ -105,7 +98,6 @@ Let us look at the code to see how that worked. But first, here are some notes t
 * `(md-get <model> <slot>)` is the property reader of a model which cooperates with the Cells plumbing to (a) establish dependency and (p) if needed JIT get the slot slot computed. Look for that syntax to be reduced to `(mgt <slot> <model>)` soon, but for now I do not want to hide too much and thus make the code too opaque.
 
 And now the code, en masse, but showing just the first two children of the group since the others do not follow the `mood` of the group in any way:
-
 ````javascript
     (group [:showBorder true
             :mood (c-in :whatever)] 
@@ -150,7 +142,6 @@ This is a macro because `(c?kids...)` expands to `(c? (the-kids ...))` and `the-
   `(binding [*par* ~'me]
      (remove nil? (flatten (list ~@tree)))))
 ````
-
 We need not dwell now on those details. Back to the fun stuff, the dataflow.
 
 The only input to this simple model/spreadsheet is the mood of the group which starts out as `:whatever`:
@@ -171,7 +162,9 @@ Recall that `c-in` creates a so-called "input" cell akin to spreadsheet cells wh
                           :happy :whatever
                           :whatever :sad)))})
 ````
-OK, the user here is not exactly _deciding_ the input, but they are triggering it with good old procedural code state change. Now why is the starting background green?
+OK, the user here is not exactly _deciding_ the input, but they are triggering it with mouse clicks translated by good old procedural code into cascading model state change. 
+
+So why is the starting background green?
 ````javascript
       (qx-make ::qxty/m.Canvas
         ...
@@ -180,16 +173,15 @@ OK, the user here is not exactly _deciding_ the input, but they are triggering i
                          :happy "hot"
                          :whatever "mild"))
 ````
-...and over in our cleverly named `style.css` in `rube/resources/identica/source/css/ we have:
+The formula for `css-class` runs, settles on a new value ("mild" at first given the starting value of `:mood`) and over in our cleverly named `style.css` in `rube/resources/identica/source/css/` we have:
 ````css
 .mild {
   background-color: forestgreen;
 }
 ````
-So as soon as canvas model springs to life it calculates its `css-class` and decides it is :mild since the :mood of the group is :whatever. Simple, right? 
+Simple, right? Maybe not: how did recalculating a property actually change the css applied to our canvas? 
 
-No? Right. How did recalculating a property actually change the css applied to our canvas? Enter observers, via the `observe` multi-method specialized on the model property name and type:
-
+Enter observers, via the `observe` multi-method specialized on the model property name and model type:
 ````javascript
 (defmethod observe [:css-class ::qxty/qx.Object]
   [_ me new old _]
@@ -213,9 +205,11 @@ No? Right. How did recalculating a property actually change the css applied to o
 ````
 What a lot of code to add/remove lost/gained classes when something's `:css-class` changes. But it is done and we can forget it and just declaratively compute our CSS classes. [And I would love to see how a Clojurian would reduce that to like three lines.]
 
-> Oops. I forgot to explain `with-integrity`. That is rather hairy, so let me address that below so we do not lose our flow. For now suffice to say some delicate choreography can be needed to drive a complex procedural framework from a declarative, non-deterministic library such as Cells.
+> Oops. I forgot to explain `with-integrity`. That is rather hairy, so let me address that below rather than lose our flow. For now suffice to say some delicate choreography (handled by Qxia) can be needed to drive a complex procedural framework from a declarative, non-deterministic library such as Cells.
 
-The text above the canvas changes content and style all at once:
+> I am also not bothering here with the JS interop such as `clj->js` and `(.addCssClasses ...etc)`, but Qxia has a bunch of such interop for those looking for working examples.
+
+The second consequence of each face click was that the text above the canvas changed in content and style:
 ````javascript
       (qx-make ::qxty/m.Html
         :css-class "face-label"
@@ -225,7 +219,7 @@ The text above the canvas changes content and style all at once:
                       :sad "<i>Uh-oh</>"
                       "<h3>hmmmm...</>"))))
 ````
-The face-label CSS keeps the html widget height fixed so things do not bounce around as the html changes and assumes different natural heights:
+The face-label CSS just keeps the html widget height fixed so things do not bounce around as the html changes and assumes different natural heights:
 ````css
 .face-label {
   min-height : 50px;
@@ -236,7 +230,6 @@ Well this is getting boring. Let us digress a bit to address an important concer
 Right, the declarative thing. Incredibly important, expressive, reliable, and transparent. Why is that damn thing green? Look at the rule. Now you know. ReactJS does this by diffing a DOM DSL, Cells does it by always knowing exactly what changed and hitting just those observers. And it ain't just properties of models.
 
 This simple example does not require it, but elsewhere we have the model population itself, the DAG, changing as new inputs propagate through the dependency graph. If you manage to hack the login on the landing page you will arrive at a page with dynamic DOM:
-
 ````javascript
       (hbox [:name :stuff
              :translateY 72
@@ -252,16 +245,21 @@ Translation: as the `:greet?` property of the widget named `:greeter` toggles be
 
 I have not gotten this far with the Clojure version, but over in the Common Lisp version I have a class called `family-values` that has an intermediate Cell for `kid-values` and a generic rule that efficiently computes gained/lost `:kids` so if just one comes/goes the rest need not be re-generated.
 
-So, yeah, declarative and efficient, not by diffing, but by knowing what changed all the way up and down. End of digression.
+So, yeah, declarative and efficient, not by diffing, but by knowing what changed all the way up and down. End of digression...ok, one more thing.
+#### I do _not_ declare!
+Nowadays the idea of dataflow/reactive is downright ubiquitous. We have already mentioned Hoplon/Javelin, and shucks, qooxdoo itself has a so-called "data binding" mechanism. Thirty years ago the Common Lisp GUI framework Garnet included KR, a library very much akin to Cells. But not all dataflow libraries are born equal.
+
+Many require the developer to write subscribe/notify code to achieve dataflow. Such code is quite simple, but it is "manual" in the sense that I have to stop and think about which other data I am using and wire up the dependencies. qooxdoo's data-binding falls into this category, along with many others. Cells and Javelin require only that the developer use their readers and setters while coding, then maintain the dependency graph themselves.
+
+Ok, back to our example.
 #### The Face
-The last concern is how the face changes. To be honest, this introduces just one nre trick:
+The last concern is how the face changes. This introduces just one more nuance:
 ````javascript
       (qx-make ::qxty/m.Canvas
         ...
         :drawing (c? (mood-face me)) )
 ````
 Beezelbub! That does not reference any other Cell -- how is it producing different faces as the mood changes?! We better look at `mood-face`:
-
 ````javascript
 (defn mood-face [me]
   (let [mood (md-get (:par @me) :mood)]
@@ -324,18 +322,19 @@ I am sure this is getting tedious, but how did the face actually get redrawn? Yo
 ````
 Too easy? But there is that `with-integrity` pixie dust again. What gives?
 
-First, "integrity" is a callback (in the standup comedy sense) to what I called "data integrity in [the Cells Manifesto](http://smuglispweeny.blogspot.com/2008/02/cells-manifesto.html), which I reprise here:
+First, "integrity" is a callback (in the standup comedy sense) to what I called "data integrity" in [the Cells Manifesto](http://smuglispweeny.blogspot.com/2008/02/cells-manifesto.html), which I reprise here:
 
 #### Data Integrity
 When application code assigns to some input cell X, the Cells engine guarantees:
 * recomputation exactly once of all and only state affected by the change to X, directly or indirectly through some intermediate datapoint. note that if A depends on B, and B depends on X, when B gets recalculated it may come up with the same value as before. In this case A is not considered to have been affected by the change to X and will not be recomputed.
 * recomputations, when they read other datapoints, must see only values current with the new value of X. Example: if A depends on B and X, and B depends on X, when X changes and A reads B and X to compute a new value, B must return a value recomputed from the new value of X.
 * similarly, observers must see only values current with the new value of X; and
-* a corollary: should an observer SETF a datapoint Y, all the above must happen with values current with not just X, but also with the value of Y /prior/ to the change to Y.
-* observer code must see only values current with X and not any values current with some subsequent change to Y queued by an observer
+* a corollary: should an observer SETF a datapoint Y, all the above must happen with values current with not just X but also with the value of Y _prior to the change to Y_.
+* observer code must see only values current with X and not any values current with some _subsequent_ change to Y queued by an observer
 
-Now back to `(with-integrity [:client [:2-post-make-qx ...etc]`. Data integrity is achieved by processing various internal Cell steps in discrete queues dedicated to different types of activities. When wrapping things like Tcl/Tk and qooxdoo, it became necessary to sub-group the activities where we talked to the wrapped frameworks. Without going into too much detail, `(with-integrity [:client [:2-post-make-qx ...etc]` translates to a direction to the Cells engine that translates to this:
-> After you have propagated a change through the model and observed all the Cell changes and now are processing these actions aimed at the client frame work, take care of this bad boy during the third phase after qooxdoo widgets have been instantiated and spliced into the qooxdoo widget structure.
+Now back to `(with-integrity [:client [:2-post-make-qx ...etc]`. Data integrity is achieved by processing various internal Cell steps in discrete queues dedicated to different types of activities. When wrapping things like Tcl/Tk and qooxdoo, we had to create a so-called "client queue" in the Cells engine to give the larger application a way if necessary to impose order on the otherwise non-deterministic state change cascading from new inputs, including possible sub-queues for the client activities. Without going into too much detail, `(with-integrity [:client [:2-post-make-qx ...etc]` translates to this direction to the Cells engine:
+
+> After you have propagated a change through the model and observed all the Cell changes and now are processing these actions aimed at the client frame work, take care of this bad boy in the third phase dedicated to actions that must run after qooxdoo widgets have been instantiated and spliced into the runtime widget hierarchy.
 
 The good news is that the Qxia user should not have to worry about this stuff until they have reached the black belt stage and want to.
 
