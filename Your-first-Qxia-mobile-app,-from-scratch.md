@@ -35,14 +35,14 @@ cordova run android
 ````
 You should see the cute Apache Cordova image.
 
-Now let us create the starter qooxdoo project we will soon be mashing into our own application, using a generic name for our qooxdoo project for reasons that should be clear soon:
+Now let us create the starter qooxdoo project we will soon be mashing into our own application, adding a `qx` suffix to avoid a clash down the road with the ClojureScript component we will name `divakenny`:
 ````bash
 cd <path2rube>/rube/resources
-create-application.py --type=mobile --name=qxiacore
-cd qooxiacore
+create-application.py --type=mobile --name=divakennyqx
+cd divakennyqx
 ./generate.py source
 ````
-...and see that working by opening rube/resources/qooxiacore/source/index.html in your browser.
+...and see that working by opening rube/resources/divakennyqx/source/index.html in your browser.
 ## Tag qxia-cordova-unlinked
 Now let's connect the two starter projects, guided somewhat by the [qx.Mobile guidance here](http://manual.qooxdoo.org/5.0.1/pages/mobile/deployment.html#configure-cordova-for-deploying-your-qx-mobile-application) but fixing the documentation bug suggesting qooxdoo material should be copied into `assets/www`. (That gets populated (hence overwritten) by the `cordova build` command.)
 
@@ -55,9 +55,9 @@ cd <path2rube>/rube/resources/qxiacore
 ````bash
 cd <path2rube>/rube/divakenny/www
 mv index.html index.html.bak
-rsync -r ../../resources/qxiacore/build/* .
+rsync -r ../../resources/divakennyqx/build/* .
 ````
-OK, the divakenny Cordova project now has the qxiacore app, but we trashed the Cordova index.html along the way so we have to recover a bit of it.
+OK, the divakenny Cordova project now has the divakennyqx app, but we trashed the Cordova index.html along the way so we have to recover a bit of it.
 
 Edit `rube/divakenny/www/index.html and add this script tag to `<head>`:
 ````html
@@ -97,9 +97,26 @@ Yowza! We are getting warm.
 ## Tag qx-cordova-linked
 Now we go for gold, connecting a ClojureScript project to our mobile app.
 
+Unfortunately, we do have to go through some kit-building style instructions, though I will do my best to motivate them.
+
+#####The qooxdoo page `back` button does not respond to clicks
+If you have played with the qooxdoo starter app in the web test mode, you might have noticed (unsurprisingly) that the back button works if clicked. This is not true if one builds one's own version, because the class involved `qx.ui.mobile.page.NavigationPage` lacks a little hack I found in `class/pages/Overview.js`. But hey, what is open source for? I copied their hack into a clone called NaviBack.js and got on with my life.
+
+Here is how you can do the same:
+````bash
+cd <path2rube>/rube/resources/divakennyqx/source/class/divakennyqx
+cp ../../../../identica/source/class/identica/NaviBack.js .
+````
+Now edit `NaviBack.js` and change the class name to match your project:
+````
+qx.Class.define("divakennyqx.NaviBack",
+{ ...etc...
+````
+#### Goodbye qooxdoo "Hello, world", Hello "divakenny"
+
 Please open this file in the editor of your choice:
 ````
-rube/resources/qxiacore/source/class/qxiacore/Application.js
+rube/resources/divakennyqx/source/class/divakennyqx/Application.js
 ````
 Scroll down to the last page and find this code:
 ````javascript
@@ -138,4 +155,59 @@ mkdir rube/src/divakenny
 cd rube/src/divakenny
 touch core.cljs
 ````
-Please now open said core.cljs in the editor of your choice
+Please now open said core.cljs in the editor of your choice and populate it with something paralleling this:
+````javascript
+(ns divakenny.core
+  (:require
+   [tiltontec.model.core
+    :refer-macros [c?kids]]
+   [tiltontec.qxia.types :as qxty]
+   [tiltontec.qxia.core
+    :refer [label qx-make] ]
+   [tiltontec.qxia.macros
+    :refer-macros [navigation-page]]))
+
+(defn ^:export appinit [this shower]
+   (qx-make ::qxty/Mobile
+     :qx-me this
+     :pager (new js/qx.ui.mobile.page.Manager false)
+     :shower shower
+     :kids (c?kids
+               (navigation-page ["Login" "/"][]
+                 (label "<h1>Hi, Mom!</h>")))))
+````
+Now we arrange for `leiningen` to compile our code and put it over in the qooxdoo in the directory where source builds live. Add this job spec to project.clj, perhaps just above the :hellomobile job
+````javascript
+   :divakenny {:source-paths ["src"]
+               :compiler {:foreign-libs [{:file "resources/qxiacore/source/script/qxiacore.js"
+                                          :provides ["qxiacore"]}]
+                          :output-to "resources/qxiacore/source/script/divakenny.js"
+                          :output-dir "resources/qxiacore/source/script/out"
+                          :optimizations :whitespace}}
+````
+And with luck we can now compile the JS for the source test of our first app:
+````bash
+lein cljsbuild divakenny
+````
+Make sure our JS got generated in the right place:
+````bash
+cd <path2rube>/rube/resources/qxiacore
+ls source/script/divakenny.js
+````
+
+copy NaviBack
+add references to page manage and naviback
+add the ignore of the appinit
+add MyTerop
+add the build job
+
+Modify source/index.html to know about our code by adding this to the `<head>`:
+````html
+  <script type="text/javascript" src="script/divakenny.js"></script>
+````
+...and now build our qooxdoo source variant of the app:
+````bash
+.\generate.py source
+...
+
+Open
