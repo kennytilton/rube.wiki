@@ -1,5 +1,5 @@
 # Under construction!
-I you are coming from the [previous exercise](https://github.com/kennytilton/rube/wiki/Program-your-phone-in-five-minutes) you have already done these first steps. If not..
+If you are coming from the [previous exercise](https://github.com/kennytilton/rube/wiki/Program-your-phone-in-five-minutes) you have already done these first steps. If not..
 
 I expect to be bashing away at the code and breaking things steadily, so the plan is to tag commits as I go and then reference them in prominent headers. Sadly, I see no way around `git pull origin master --tags` to get those (pulling alone has not worked for me, though I get all tags when I clone) so if you try checking out a tag and git does not know about it use that incantation to get the latest tags.
 
