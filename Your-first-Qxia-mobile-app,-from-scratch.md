@@ -25,14 +25,26 @@ You can move on to the next section when you can successfully execute in a shell
 ````bash
 cd rube
 cordova create hellologin com.example.hello HelloLogin
-cd resources
-./create-application.py --type=mobile --name=hellologin
+cd hellologin
+cordova platform add android
+cordova build
 ````
-...and see each working:
+Give it a test if you like, after attaching your android device to your computer with a USB cable:
+```` bash
+cordova run android
 ````
-coming soon
+You should see the cute Apache Cordova image.
+
+Now let us create the starter qooxdoo project we will soon be mashing into our own application:
+````bash
+cd <where you cloned rube>/rube/resources
+create-application.py --type=mobile --name=hellologin
+cd hellologin
+./generate.py source
 ````
+...and see that working by opening rube/resources/hellologin/source/index.html in your browser.
 ## Tag hello2login
 Now let's connect the two starter projects, borrowing copiously from the [qx.Mobile guidance here](http://manual.qooxdoo.org/5.0.1/pages/mobile/deployment.html#configure-cordova-for-deploying-your-qx-mobile-application)
+
 ## Tag qx-cordo-connected
 [RSN]
