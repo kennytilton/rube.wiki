@@ -1,18 +1,17 @@
 # Under construction!
-If you are coming from the [previous exercise](https://github.com/kennytilton/rube/wiki/Program-your-phone-in-five-minutes) you have already done these first steps and should jump down to **A qx.Mobile widget for your browser**.
+If you are coming from the [previous exercise](https://github.com/kennytilton/rube/wiki/Program-your-phone-in-five-minutes) ...uh, the tag thing did not work out. Let's start over.
 
-For newcomers, we begin by cloning the repository anywhere you like:
+Begin by cloning the repository anywhere you like:
 ````bash
 git clone https://github.com/kennytilton/rube.git
 ````
-...moving into that directory:
+Let us move into that directory and put aside (or trash, if you like) the work you will be replucating:
 ```
 cd rube
+mv divakenny divakenny-save
+mv resources/divakenny resources/divakenny-save
 ```
-The completed exercise (as far as I have gotten when you clone) will now be available to mess with, if it happens to be working when you clone. For you to work through the exercise, let us go back in time...
-````bash
-git checkout qiapreview
-````
+
 #### A qx.Mobile widget for your browser
 Our first steps are incredibly easy. For me. We need to empower you in [qooxdoo mobile](http://manual.qooxdoo.org/5.0.1/pages/mobile/getting_started.html) and [Cordova](https://cordova.apache.org/docs/en/latest/guide/cli/index.html) by having you follow those links and work through their excellent starter tutorials. qooxdoo's is child's play if you already have Python installed and in your path. Cordova's almost killed me, but I am no Linux tooling fan.
 
@@ -142,7 +141,7 @@ Delete that code (or comment it out to make falling back for sanity checks easie
 ````javascript
       divakennyqx.NaviBack;
       qx.ui.mobile.page.Manager;
-      divakenny.core.appinit(this, this._show);
+      divakenny.core.divakenny(this, this._show);
 ````
 [Yeah, if we made the `show` function public we could just pass in the app, but I usually do not get fancy like that early on.]
 
@@ -157,7 +156,7 @@ cd <path2rube>/rube/resources/divakennyqx
 ````
 We should see approximately:
 ````bash
-Warning: qxiacore.Application (66): Unknown global symbol used: divakenny.core.appinit
+Warning: qxiacore.Application (66): Unknown global symbol used: divakenny.core.divakenny
 ````
 No surprise -- we have not yet written that. But guess what? Even after we do we will still get that warning. The warning is benign, but who likes warnings?
 
@@ -167,7 +166,7 @@ Please edit `Application.js` again and add a line to the declarations just above
  * This is the main application class of your custom application "divakennyqx"
  *
  * @asset(divakennyqx/*)
- * @ignore(divakenny.core.appinit)
+ * @ignore(divakenny.core.divakenny)
  */
 ````
 Now it is almost time to write some ClojureScript and generate `appinit`, but first let us deal with another consequence of our devotion to dynamic programming.
