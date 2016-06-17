@@ -128,7 +128,7 @@ And now the code, en masse, but showing just the first two children of the group
                           :happy :whatever
                           :whatever :sad)))}))
 ````
-As the notes suggested, the above form returns an atom (a) containing a map and (b) with `meta` where `::qxty/m.Mobile` is the `:type`. Let us call such beasts "models of type m.Group" or just "m.Groups". Code not shown will add this model as the child of some larger model, leading eventually up to a page (`m.NavigationPage`) and then our app (`m.Mobile`).
+As the notes suggested, the above form returns an atom (a) containing a map and (b) with `meta` where `::qxty/m.Mobile` is the `:type`. Let us call such beasts "models of type m.Group" or just "m.Groups". Code not shown will add this model as the child of some larger model, leading eventually up to a page (`m.NavigationPage`) and then our app (`Mobile`).
 
 Aw, shucks, let us just look at the `group` macro (in tiltontec.qxia.macros):
 ````javascript
@@ -154,7 +154,7 @@ The only input to this simple model/spreadsheet is the mood of the group which s
             :mood (c-in :whatever)] 
       ..etc..
 ````
-Recall that `c-in` creates a so-called "input" cell akin to spreadsheet cells where one plays "what if?" with different values such as the prime rate to see how the rest of the spreadsheet model plays out. Spreadsheets get these inputs from a user typing. With Cells Inside(tm) UI frameworks, things work about the same:
+Recall that `c-in` creates a so-called "input" cell akin to actual spreadsheet software where one plays "what if?" with different values such as the prime rate to see how the rest of the spreadsheet model plays out. Spreadsheets get these inputs from a user typing in formula-less cells. With Cells Inside(tm) UI frameworks, things work about the same:
 ````javascript
       (qx-make ::qxty/m.Canvas
         ....
@@ -166,7 +166,7 @@ Recall that `c-in` creates a so-called "input" cell akin to spreadsheet cells wh
                           :happy :whatever
                           :whatever :sad)))})
 ````
-OK, the user here is not exactly _deciding_ the input, but they are triggering it with mouse clicks translated by good old procedural code into cascading model state change. 
+OK, the user here is not exactly _deciding_ the input, but they are triggering it with mouse clicks translated by good old procedural code into state change. 
 
 So why is the starting background green?
 ````javascript
@@ -183,9 +183,9 @@ The formula for `css-class` runs, settles on a new value ("mild" at first given 
   background-color: forestgreen;
 }
 ````
-Simple, right? Maybe not: how did recalculating a property actually change the css applied to our canvas? 
+Simple, right? Nope:
 
-Enter observers, via the `observe` multi-method specialized on the model property name and model type:
+How did recalculating a property actually change the css applied to our canvas? Enter observers, via the `observe` multi-method specialized on the model property name and model type:
 ````javascript
 (defmethod observe [:css-class ::qxty/qx.Object]
   [_ me new old _]
@@ -207,11 +207,15 @@ Enter observers, via the `observe` multi-method specialized on the model propert
           (when-not (empty? gained)
             (.addCssClasses (qxme me) (clj->js (vec gained)))))))))
 ````
-What a lot of code to add/remove lost/gained classes when something's `:css-class` changes. But it is done and we can forget it and just declaratively compute our CSS classes. [And I would love to see how a Clojurian would reduce that to like three lines.]
+What a lot of code to add/remove lost/gained classes when something's `:css-class` changes. But it is done and we can forget it and just declaratively compute our CSS classes. [And I would love to see how a Clojurian would reduce that to like three lines. Or we could extend qooxdoo with a `setCssClasses`.]
 
-> Oops. I forgot to explain `with-integrity`. That is rather hairy, so let me address that below rather than lose our flow. For now suffice to say some delicate choreography (handled by Qxia) can be needed to drive a complex procedural framework from a declarative, non-deterministic library such as Cells.
+> Oops. I forgot to explain `with-integrity`. That is rather hairy, so let me address that below rather than lose our flow. For now suffice to say some delicate choreography (handled by Qxia) is needed to drive a complex procedural framework from a non-deterministic* library such as Cells.
 
-> I am also not bothering here with the JS interop such as `clj->js` and `(.addCssClasses ...etc)`, but Qxia has a bunch of such interop for those looking for working examples.
+> * Non-deterministic?! Well, we just code our rules without thinking about the order in which we consult other cells. State change later propagates though the dependency graph highly determined** by the order we did not think about, and do not want to think about lest the declarative thing collapse in a heap.
+
+> ** This is good for making bugs reproducible.
+
+> I am also not bothering here with the JS interop such as `clj->js` and `(.addCssClasses ...etc)` (but Qxia has a bunch of such interop for those looking for working examples).
 
 The second consequence of each face click was that the text above the canvas changed in content and style:
 ````javascript
