@@ -1,9 +1,7 @@
 # Under construction!
-If you are coming from the [previous exercise](https://github.com/kennytilton/rube/wiki/Program-your-phone-in-five-minutes) you have already done these first steps. If not...
+If you are coming from the [previous exercise](https://github.com/kennytilton/rube/wiki/Program-your-phone-in-five-minutes) you have already done these first steps and should jump down to **A qx.Mobile widget for your browser**.
 
-I expect to be bashing away at the code and breaking things steadily, so the plan is to tag commits as I go and then reference them in prominent headers. Sadly, I see no way around `git pull origin master --tags` to get those (pulling alone has not worked for me, though I get all tags when I clone) so if you try checking out a tag and git does not know about it use that incantation to get the latest tags.
-
-We begin by cloning the repository anywhere you like:
+For newcomers, we begin by cloning the repository anywhere you like:
 ````bash
 git clone https://github.com/kennytilton/rube.git
 ````
@@ -11,16 +9,16 @@ git clone https://github.com/kennytilton/rube.git
 ```
 cd rube
 ```
-and _still on the master branch_ check out the _tag_ `qxiapreview`:
+The completed exercise (as far as I have gotten when you clone) will now be available to mess with, if it happens to be working when you clone. For you to work through the exercise, let us go back in time...
 ````bash
 git checkout qiapreview
 ````
-### Tag qxiapreview -- A qx.Mobile widget for your browser
+#### A qx.Mobile widget for your browser
 Our first steps are incredibly easy. For me. We need to empower you in [qooxdoo mobile](http://manual.qooxdoo.org/5.0.1/pages/mobile/getting_started.html) and [Cordova](https://cordova.apache.org/docs/en/latest/guide/cli/index.html) by having you follow those links and work through their excellent starter tutorials. qooxdoo's is child's play if you already have Python installed and in your path. Cordova's almost killed me, but I am no Linux tooling fan.
 
 Regarding Cordova, I can vouch only for the Android variant, but feel free to try the iOS variant if that is how you roll. It might Just Work(tm). I will do so myself shortly and update this page accordingly when the results are in.
 
-You can move on to the next section when you can successfully execute in a shell the commands below, tailoring the user-supplied names to your own idea for an app -- in my case a mobile app to be used by the staff at my favorite restaurant to help them cater to my many whims, explaining the "handle" they created for me.
+Now please execute the shell commands below, tailoring the user-supplied names to your own idea for an app -- in my case a mobile app to be used by the staff at my favorite restaurant to help them cater to my many whims (explaining the "handle" they created for me).
 
 ````bash
 cd rube
@@ -44,12 +42,14 @@ cd divakennyqx
 ````
 ...and see that working by opening `rube/resources/divakennyqx/source/index.html` in your browser.
 
-### Tag qxia-cordova-unlinked
+````
+Onward Clojurians!
+#### Cordova, meet qooxdoo. qooxdoo, this is Cordova.
 Now let's connect the two starter projects, guided somewhat by the [qx.Mobile guidance here](http://manual.qooxdoo.org/5.0.1/pages/mobile/deployment.html#configure-cordova-for-deploying-your-qx-mobile-application) but fixing the documentation bug suggesting qooxdoo material should be copied into `assets/www`. (That gets populated (hence overwritten) by the `cordova build` command.)
 
 Step one is to have qooxdoo generate a "build" version...
 ````bash
-cd <path2rube>/rube/resources/qxiacore
+cd <path2rube>/rube/resources/divakennyqx
 ./generate.py build
 ````
  and then copy it to the Cordova world:
