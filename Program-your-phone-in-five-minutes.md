@@ -16,7 +16,7 @@ Before diving in, some Jekyll & Hyde disclaimers to help you decide if you want 
 * _Jekyll:_ I think I can get you programming your cell phone in fifteen minutes (if you have Cordova already installed). The headline says five but you are developer, you know how it goes
 * _Hyde:_ I have only done Cordova+Android. PhoneGap did not roll over for me where Cordova did. iOS is up next on my do list.
 
-OK, let us begin. I expect to be bashing away at the code and breaking things steadily, so the plan is to tag commits as I go and then reference them in prominent headers. Sadly, I see no way around `git pull origin master --tags` to get those (pulling alone has not worked for me, though I get all tags when I clone).
+OK, let us begin. I expect to be bashing away at the code and breaking things steadily, so the plan is to tag commits as I go and then reference them in prominent headers. You can check them out as you go if you get lost trying to follow my instructions.
 
 Let us see if that works. We begin by cloning the repository anywhere you like:
 ````bash
@@ -72,6 +72,8 @@ cordova emulate
 _Now_ after quite a delay you might see the app appear. 
 
 And right away we see (as promised) a glitch: the carousel panels are a whisker more narrow than the carousel thinks. On the first panel I see a dozen pixels of the second along the right edge. When I swipe left (mouse or finger) to the second panel, that same region is clipped on the left. I burned thirty minutes trying to make this go away then just tossed it into [PivotalTracker](https://www.pivotaltracker.com/story/show/121597957) (another good place for bug reports).
+
+Also, if you tap the face, you will see double-drawing of the face, one offset vertically and partially masked. Momma don't let your children grow up to be programmers.
 #### A look under the hood
 [Note that we are still on tag `qxiapreview`.]
 
@@ -81,7 +83,7 @@ If you have poked around a bit you have seem some terribly unsurprising connecte
 
 Now for that look under the hood.
 #### The face that launched a thousand clicks
-If you followed the hint on the landing page and clicked the face afew times, you saw several things follow from the resulting UI events:
+If you followed the hint on the landing page and clicked the face a few times, you saw several things follow from the resulting UI events:
 
 1. The face drawing changed
 1. The background color changed
@@ -95,7 +97,7 @@ Let us look at the code to see how that worked. But first, here are some notes t
 * `c?` produces a formula cell, one that calculates its first result when a model gets instantiated and then recalculates its value when any cell read during the most recent invocation changes
 * `group` is a macro that expands to `(qx-make ::qxty/m.Group ..etc..)` where "etc" includes the boilerplate for  gathering the following forms as children (`:kids`) of the group
 * keywords `css-class`, `mood`, `drawing`, and `listeners` are Qxia-specific. Other properties map to qooxdoo properties
-* `(md-get <model> <slot>)` is the property reader of a model which cooperates with the Cells plumbing to (a) establish dependency and (p) if needed JIT get the slot slot computed. Look for that syntax to be reduced to `(mgt <slot> <model>)` soon, but for now I do not want to hide too much and thus make the code too opaque.
+* `(md-get <model> <slot>)` is the property reader of a model which cooperates with the Cells plumbing to (a) establish dependency and (b) if needed compute the slot JIT. Look for that syntax soon to be reduced to `(mgt <slot> <model>)` or, better, `(mood me)` expanding to `(md-get @me :mood)`, but for now I do not want to hide too much and making the code opaque.
 
 And now the code, en masse, but showing just the first two children of the group since the others do not follow the `mood` of the group in any way:
 ````javascript
@@ -142,7 +144,9 @@ This is a macro because `(c?kids...)` expands to `(c? (the-kids ...))` and `the-
   `(binding [*par* ~'me]
      (remove nil? (flatten (list ~@tree)))))
 ````
-We need not dwell now on those details. Back to the fun stuff, the dataflow.
+We need not dwell now on those details, but the astute reader is already contemplating how nifty the above code would look with similar `html` and `canvas` macros hiding the boilerplate. 
+
+Back to the fun stuff, the dataflow.
 
 The only input to this simple model/spreadsheet is the mood of the group which starts out as `:whatever`:
 ````
@@ -150,7 +154,7 @@ The only input to this simple model/spreadsheet is the mood of the group which s
             :mood (c-in :whatever)] 
       ..etc..
 ````
-Recall that `c-in` creates a so-called "input" cell akin to spreadsheet cells where one plays "what if?" with different values such as the prime rate to see how the rest of the spreadsheet model plays out. Spreadsheets get these inputs from a user typing. With Cells Inside(tm) UI frameworks, things are about the same:
+Recall that `c-in` creates a so-called "input" cell akin to spreadsheet cells where one plays "what if?" with different values such as the prime rate to see how the rest of the spreadsheet model plays out. Spreadsheets get these inputs from a user typing. With Cells Inside(tm) UI frameworks, things work about the same:
 ````javascript
       (qx-make ::qxty/m.Canvas
         ....
@@ -296,7 +300,7 @@ Beezelbub! That does not reference any other Cell -- how is it producing differe
 ````
 Now you know why it is in its own function. 
 
-So why are we getting different faces as the mood changes? We have to look closely, but right up front we see:
+So why are we getting different faces as the mood changes? We have to look closely, but two lines in we see:
 ````javascript
 (defn mood-face [me]
   (let [mood (md-get (:par @me) :mood)]
@@ -326,19 +330,19 @@ First, "integrity" is a callback (in the standup comedy sense) to what I called 
 
 #### Data Integrity
 When application code assigns to some input cell X, the Cells engine guarantees:
-* recomputation exactly once of all and only state affected by the change to X, directly or indirectly through some intermediate datapoint. note that if A depends on B, and B depends on X, when B gets recalculated it may come up with the same value as before. In this case A is not considered to have been affected by the change to X and will not be recomputed.
-* recomputations, when they read other datapoints, must see only values current with the new value of X. Example: if A depends on B and X, and B depends on X, when X changes and A reads B and X to compute a new value, B must return a value recomputed from the new value of X.
+* recomputation exactly once of all and only state affected by the change to X, directly or indirectly through some intermediate cell. Note that if A depends on B, and B depends on X, when B gets recalculated it may come up with the same value as before. In this case A is not considered to have been affected by the change to X and will not be recomputed.
+* recomputations, when they read other cells, must see only values current with the new value of X. Example: if A depends on B and X, and B depends on X, when X changes and A reads B and X to compute a new value, B must return a value recomputed from the new value of X.
 * similarly, observers must see only values current with the new value of X; and
-* a corollary: should an observer SETF a datapoint Y, all the above must happen with values current with not just X but also with the value of Y _prior to the change to Y_.
-* observer code must see only values current with X and not any values current with some _subsequent_ change to Y queued by an observer
+* a corollary: should an observer change a cell Y, all the above must happen with values current not just with X but also with the value of Y _prior to the change to Y_.
+* observer code must see only values current with X and not any values current with some _subsequent_ change to Y made by an observer
 
-Now back to `(with-integrity [:client [:2-post-make-qx ...etc]`. Data integrity is achieved by processing various internal Cell steps in discrete queues dedicated to different types of activities. When wrapping things like Tcl/Tk and qooxdoo, we had to create a so-called "client queue" in the Cells engine to give the larger application a way if necessary to impose order on the otherwise non-deterministic state change cascading from new inputs, including possible sub-queues for the client activities. Without going into too much detail, `(with-integrity [:client [:2-post-make-qx ...etc]` translates to this direction to the Cells engine:
+Now back to `(with-integrity [:client [:2-post-make-qx ...etc]`. Data integrity is achieved by processing various internal Cell steps in discrete queues dedicated to different types of activities. When wrapping things like Tcl/Tk and qooxdoo, we had to create a so-called "client queue" in the Cells engine to give the larger application a way to impose order on the otherwise non-deterministic state change cascading from new inputs, including possible sub-queues for the client activities. Without going into too much detail, `(with-integrity [:client [:2-post-make-qx ...etc]` translates to this direction to the Cells engine:
 
 > After you have propagated a change through the model and observed all the Cell changes and now are processing these actions aimed at the client frame work, take care of this bad boy in the third phase dedicated to actions that must run after qooxdoo widgets have been instantiated and spliced into the runtime widget hierarchy.
 
 The good news is that the Qxia user should not have to worry about this stuff until they have reached the black belt stage and want to.
 ### Yikes!
-Well, that was a bit more than I intended at the outset. But I have been through dozens of tutorials over the past couple of months and they all remind me of [Heathkits](https://shop.heathkit.com/shop) I built as a child: I followed the wiring instructions and ended up with something wonderful but learned nothing because I was just following instructions.
+Well, that was a bit more than I intended at the outset. But I have been through dozens of tutorials over the past couple of months and they all remind me of [Heathkits](https://shop.heathkit.com/shop) I built as a child: I followed the wiring instructions and ended up with something wonderful but learned nothing because I was just following instructions like a [Chinese room](https://en.wikipedia.org/wiki/Chinese_room).
 
 Hopefully with the above grounding the next exercise will be more fruitful.
 
