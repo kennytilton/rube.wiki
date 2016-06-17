@@ -17,7 +17,7 @@ git checkout qiapreview
 Our first steps are incredibly easy. For me. We need to empower you in [qooxdoo mobile](http://manual.qooxdoo.org/5.0.1/pages/mobile/getting_started.html) and [Cordova](https://cordova.apache.org/docs/en/latest/guide/cli/index.html) by having you follow those links and work through their excellent starter tutorials. qooxdoo's is child's play if you already have Python installed and in your path. Cordova's almost killed me, but I am no Linux tooling fan.
 
 Regarding Cordova, I can vouch only for the Android variant, but feel free to try the iOS variant if that is how you roll. It might Just Work(tm). I will do so myself shortly and update this page accordingly when the results are in.
-#### Upto speed on qooxdoo and Cordova?
+#### Up to speed on qooxdoo and Cordova?
 Now please execute the shell commands below, tailoring the user-supplied names to your own idea for an app -- in my case a mobile app to be used by the staff at my favorite restaurant to help them cater to my many whims (explaining the "handle" they created for me).
 ````bash
 cd rube
@@ -109,7 +109,7 @@ But hey, what is open source for? I copied their hack into a clone called NaviBa
 Here is how you can do the same:
 ````bash
 cd <path2rube>/rube/resources/divakennyqx/source/class/divakennyqx
-cp ../../../../identica/source/class/identica/NaviBack.js .
+cp page/Overview.js NaviBack.js
 ````
 Now edit `NaviBack.js` and change the class name to match your project:
 ````
@@ -146,7 +146,7 @@ Delete that code (or comment it out to make falling back for sanity checks easie
 ````
 [Yeah, if we made the `show` function public we could just pass in the app, but I usually do not get fancy like that early on.]
 
-What is up with the first two lines above? qooxdoo's `generate.py` (source or build) decides which classes to include in its output by examining our static source. We dynamic language folk do not do that. So we will reference classes on the fly and not find them. Because `generate.py` did not see us using them in static source. Explaining those first two lines, which make clear to generate.py our inetentions.
+What is up with the first two lines above? qooxdoo's `generate.py` (source or build) decides which classes to include in its output by examining our static source. We dynamic language folk do not do that. So we will reference classes on the fly and not find them. Because `generate.py` did not see us using them in static source. Explaining those first two lines, which make clear to generate.py our intentions.
 
 > For fun, after things are working, comment those lines out and re-generate.py so you get used to the resulting error.
 
@@ -166,15 +166,17 @@ Please edit `Application.js` again and add a line to the declarations just above
 /**
  * This is the main application class of your custom application "divakennyqx"
  *
- * @asset(divakennyqx
+ * @asset(divakennyqx/*)
  * @ignore(divakenny.core.appinit)
  */
 ````
 Now it is almost time to write some ClojureScript and generate `appinit`, but first let us deal with another consequence of our devotion to dynamic programming.
 #### (apply new ...?!)
-qooxdoo can get a little quirky with its class constructors. Specifically, sometimes we _must_ provide intitialization values as parameters to the constructor, though usually we can just `set` them right after construction in a pile of JSON. In brief, me need to `apply new <class> <constructo-args>`. Let us set that up.
+qooxdoo can get a little quirky with its class constructors. Specifically, sometimes we _must_ provide intitialization values as parameters to the constructor, though usually we can just `set` them right after construction in a pile of JSON. But we want Qxia to handle widget construction from a minimum of information, so we can code fast.
 
-Please add this script tag to the `<head>` of index.html:
+Ideally, we should be able to state a Qxia type (translating unambiguously to a qooxdoo class), list zero or more args for the constructor, and let Qxia handle the rest. We want `apply new <class> <constructo-args>`. Let us set that up.
+
+Please add this script tag to the `<head>` of `rube/resources/divakennyqx/source/index.html`:
 ````html
   <script type="text/javascript">
     var MyTerop = {};
@@ -185,10 +187,10 @@ Please add this script tag to the `<head>` of index.html:
 ````
 Sadly, with that in place we get errors almost every time we `cljsbuild`. Hopefully someday someone smarter than me can figure out how to make those go away.
 
-We are getting downright hot. Let us complete the loop, doing our best to reproduce the qx.Mobile starter app:
+We are getting downright hot. Let us complete the loop, doing our best to reproduce the qx.Mobile starter app (starting with an absolute minimum just to see our CLJS running on a device):
 ````bash
-mkdir rube/src/divakenny
-cd rube/src/divakenny
+mkdir <path2rube>/rube/src/divakenny
+cd <path2rube>/rube/src/divakenny
 touch core.cljs
 ````
 Please now open said core.cljs in the editor of your choice and populate it with something paralleling this:
@@ -223,7 +225,14 @@ Now we arrange for `leiningen` to compile our code and output it over in the `di
 ````
 And with luck we can now compile the JS for the source test of our first app:
 ````bash
-lein cljsbuild divakenny
+lein cljsbuild once divakenny
+````
+I aplogixe for the promised:
+````bash
+WARNING: No such namespace: MyTerop, could not locate MyTerop.cljs, MyTerop.cljc, or Closure namespace "" at line 105 src/tiltontec/qxia/base.cljs
+WARNING: Use of undeclared Var MyTerop/make at line 105 src/tiltontec/qxia/base.cljs
+WARNING: No such namespace: MyTerop, could not locate MyTerop.cljs, MyTerop.cljc, or Closure namespace "" at line 105 src/tiltontec/qxia/base.cljs
+WARNING: Use of undeclared Var MyTerop/make at line 105 src/tiltontec/qxia/base.cljs
 ````
 Make sure that our JS got generated in the right place:
 ````bash
@@ -237,7 +246,7 @@ We are on final approach. Modify source/index.html to know about our CLJS-origin
 ...and now build our qooxdoo _source_ variant of the app:
 ````bash
 .\generate.py source
-...
+````
 
 Open index.html in your browser, and confirm that we have _almost_ programmed mobile from CLJS.
 #### Tag mobile-cljs-web : CLJS Mobile in the browser
