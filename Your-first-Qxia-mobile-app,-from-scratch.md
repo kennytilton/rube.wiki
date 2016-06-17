@@ -280,4 +280,4 @@ Start icing the champagne...
 ````bash
 cordova run android
 ````
-If you know your K&R, getting to "hello, world" is about the usually surprising amount of cruft we must sorth through before actually getting on with coding.
+If you know your K&R, getting to "hello, world" is specifically about the surprising amount of cruft we must sort through before actually getting on with coding. The qx.Mobile starter app does quite a bit more than say "Hi, mom!". In our next installment we will replicate that more faithfully. Let us actually [some qx.Mobile coding](https://github.com/kennytilton/rube/wiki/Replicating-the-qx.Mobile-starter-app-with-ClojureScript) in ClojureScript and Qxia.
