@@ -40,7 +40,6 @@ cd divakennyqx
 ````
 ...and see that working by opening `rube/resources/divakennyqx/source/index.html` in your browser.
 
-````
 Onward Clojurians!
 #### Cordova, meet qooxdoo. qooxdoo, this is Cordova.
 Now let's connect the two starter projects, guided somewhat by the [qx.Mobile guidance here](http://manual.qooxdoo.org/5.0.1/pages/mobile/deployment.html#configure-cordova-for-deploying-your-qx-mobile-application) but fixing the documentation bug suggesting qooxdoo material should be copied into `assets/www`. (That gets populated (hence overwritten) by the `cordova build` command.)
