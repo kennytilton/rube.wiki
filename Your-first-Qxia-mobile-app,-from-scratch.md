@@ -5,12 +5,6 @@ Begin by cloning the repository anywhere you like:
 ````bash
 git clone https://github.com/kennytilton/rube.git
 ````
-Let us move into that directory and put aside (or trash, if you like) the work you will be replucating:
-```
-cd rube
-mv divakenny divakenny-save
-mv resources/divakenny resources/divakenny-save
-```
 
 #### A qx.Mobile widget for your browser
 Our first steps are incredibly easy. For me. We need to empower you in [qooxdoo mobile](http://manual.qooxdoo.org/5.0.1/pages/mobile/getting_started.html) and [Cordova](https://cordova.apache.org/docs/en/latest/guide/cli/index.html) by having you follow those links and work through their excellent starter tutorials. qooxdoo's is child's play if you already have Python installed and in your path. Cordova's almost killed me, but I am no Linux tooling fan.
@@ -18,10 +12,12 @@ Our first steps are incredibly easy. For me. We need to empower you in [qooxdoo 
 Regarding Cordova, I can vouch only for the Android variant, but feel free to try the iOS variant if that is how you roll. It might Just Work(tm). I will do so myself shortly and update this page accordingly when the results are in.
 #### Up to speed on qooxdoo and Cordova?
 Now please execute the shell commands below, tailoring the user-supplied names to your own idea for an app -- in my case a mobile app to be used by the staff at my favorite restaurant to help them cater to my many whims (explaining the "handle" they created for me).
+> n.b. Wherever you see the directory `rube` from now on, please understand that to mean `/path/towhere/youcloned/rube`
+
 ````bash
 cd rube
-cordova create divakenny com.tiltontec.divakenny DivaKenny
-cd divakenny
+cordova create loginclj com.tiltontec.loginclj Loginclj
+cd loginclj
 cordova platform add android
 cordova build
 ````
@@ -31,14 +27,14 @@ cordova run android
 ````
 You should see the cute Apache Cordova image.
 
-Now let us create the starter qooxdoo project we will soon be mashing into our own application, adding a `qx` suffix to avoid a clash down the road with the ClojureScript component we will name `divakenny`:
+Now let us create the starter qooxdoo project we will soon be mashing into our own application, adding a `qx` suffix to avoid a clash down the road with the ClojureScript component we will name `loginclj`:
 ````bash
 cd <path2rube>/rube/resources
-create-application.py --type=mobile --name=divakennyqx
-cd divakennyqx
+create-application.py --type=mobile --name=qxlogin
+cd qxlogin
 ./generate.py source
 ````
-...and see that working by opening `rube/resources/divakennyqx/source/index.html` in your browser.
+...and see that working by opening `rube/resources/qxlogin/source/index.html` in your browser.
 
 Onward Clojurians!
 #### Cordova, meet qooxdoo. qooxdoo, this is Cordova.
@@ -46,20 +42,20 @@ Now let's connect the two starter projects, guided somewhat by the [qx.Mobile gu
 
 Step one is to have qooxdoo generate a "build" version...
 ````bash
-cd <path2rube>/rube/resources/divakennyqx
+cd <path2rube>/rube/resources/qxlogin
 ./generate.py build
 ````
  and then copy it to the Cordova world:
 ````bash
-cd <path2rube>/rube/divakenny/www
+cd <path2rube>/rube/loginclj/www
 mv index.html index.html.bak
-rsync -r ../../resources/divakennyqx/build/* .
+rsync -r ../../resources/qxlogin/build/* .
 ````
 > If we are going to continue with Qxia we should figure out how to automate the above with the [qooxdoo generator](http://manual.qooxdoo.org/5.1/pages/tool/generator/generator.html). It looks like we could automate the rsync as well as the following steps, and even use its `watch` capability to do so as we work. Or we could just make it a separate `job`, include `cordova run android`, and have, say, `./generate.py cordova` bringing our app on our table in one go.
 
-OK, the divakenny Cordova project now has the divakennyqx app, but we trashed the Cordova index.html along the way so we have to recover a bit of it.
+OK, the loginclj Cordova project now has the qxlogin app, but we trashed the Cordova index.html along the way so we have to recover a bit of it.
 
-Edit `<path2rube>/rube/divakenny/www/index.html and add this script tag to `<head>`:
+Edit `<path2rube>/rube/loginclj/www/index.html and add this script tag to `<head>`:
 ````html
 <script type="text/javascript" charset="utf-8" src="cordova.js"></script>
 ````
@@ -79,7 +75,7 @@ My whole file now looks like this:
   <meta name="format-detection" content="telephone=no" />
   <meta name="msapplication-tap-highlight" content="no"/>
   <script type="text/javascript" charset="utf-8" src="cordova.js"></script>
-  <script type="text/javascript" src="script/divakennyqx.js"></script>
+  <script type="text/javascript" src="script/qxlogin.js"></script>
 </head>
 <body>
 </body>
@@ -94,10 +90,10 @@ If all goes well you should now see the qx.Mobile starter app featuring a not to
 
 Yowza! We are getting warm.
 
-## Tag qx-cordova-linked
+#### And now the star of our show...
 Now we go for the gold, connecting a ClojureScript project to our mobile app.
 
-Unfortunately, we do have to go through some kit-building style instructions, though I will do my best to motivate them. And this may be OK -- you will get a feel for the issues involved dealing with qooxdoo.
+Unfortunately, we do have to go through some kit-building style instructions, though I will do my best to motivate them. And this may be OK: I was going to smooth over the speed bump we will hit next but better I think to give you a feel for dealing with rare qooxdoo issues.
 
 #####The qooxdoo page `back` button does not respond to clicks
 If you have played with the qooxdoo starter app in the web test mode, you might have noticed (unsurprisingly) that the back button works if clicked. Surprisingly, this is _not_ true if one builds one's own version, because the pertinent class `qx.ui.mobile.page.NavigationPage` lacks a little hack I found in `class/pages/Overview.js`, the demo page generated by default. 
@@ -106,19 +102,19 @@ But hey, what is open source for? I copied their hack into a clone called NaviBa
 
 Here is how you can do the same:
 ````bash
-cd <path2rube>/rube/resources/divakennyqx/source/class/divakennyqx
+cd <path2rube>/rube/resources/qxlogin/source/class/qxlogin
 cp page/Overview.js NaviBack.js
 ````
 Now edit `NaviBack.js` and change the class name to match your project:
 ````
-qx.Class.define("divakennyqx.NaviBack",
+qx.Class.define("qxlogin.NaviBack",
 { ...etc...
 ````
 On we go.
-#### Goodbye qooxdoo "Hello, world", Hello "divakenny"
+#### Goodbye qooxdoo "Hello, world", Hello "loginclj"
 Now things get exciting: we convert the starter app to be _our_ app. Please open this file in the editor of your choice:
 ````
-rube/resources/divakennyqx/source/class/divakennyqx/Application.js
+rube/resources/qxlogin/source/class/qxlogin/Application.js
 ````
 Scroll down to the last page and find this code:
 ````javascript
@@ -138,34 +134,34 @@ Scroll down to the last page and find this code:
 ````
 Delete that code (or comment it out to make falling back for sanity checks easier) and replace it with this code tailored to your chosen application name _without the qx suffix_ since this function will come from the land of ClojureScript. btw, this temporarily breaks our app:
 ````javascript
-      divakennyqx.NaviBack;
+      qxlogin.NaviBack;
       qx.ui.mobile.page.Manager;
-      divakenny.core.divakenny(this, this._show);
+      loginclj.core.loginclj(this, this._show);
 ````
 [Yeah, if we made the `show` function public we could just pass in the app, but I usually do not get fancy like that early on.]
 
-What is up with the first two lines above? qooxdoo's `generate.py` (source or build) decides which classes to include in its output by examining our static source. We dynamic language folk do not do that. So we will reference classes on the fly and not find them. Because `generate.py` did not see us using them in static source. Explaining those first two lines, which make clear to generate.py our intentions.
+What is up with the first two lines above? qooxdoo's `generate.py` (source or build) decides which classes to include in its output by examining our static source. We dynamic language folk do not play that. So we will reference classes on the fly and not find them. Because `generate.py` did not see us using them in static source. Explaining those first two lines, which make clear to generate.py our intentions.
 
 > For fun, after things are working, comment those lines out and re-generate.py so you get used to the resulting error.
 
 Let us confirm that we have broken things:
 ````bash
-cd <path2rube>/rube/resources/divakennyqx
+cd <path2rube>/rube/resources/qxlogin
 ./generate.py source
 ````
 We should see approximately:
 ````bash
-Warning: qxiacore.Application (66): Unknown global symbol used: divakenny.core.divakenny
+Warning: qxiacore.Application (66): Unknown global symbol used: loginclj.core.loginclj
 ````
 No surprise -- we have not yet written that. But guess what? Even after we do we will still get that warning. The warning is benign, but who likes warnings?
 
 Please edit `Application.js` again and add a line to the declarations just above the application class definition so it looks like this:
 ````javascript
 /**
- * This is the main application class of your custom application "divakennyqx"
+ * This is the main application class of your custom application "qxlogin"
  *
- * @asset(divakennyqx/*)
- * @ignore(divakenny.core.divakenny)
+ * @asset(qxlogin/*)
+ * @ignore(loginclj.core.loginclj)
  */
 ````
 Now it is almost time to write some ClojureScript and generate `appinit`, but first let us deal with another consequence of our devotion to dynamic programming.
@@ -174,7 +170,7 @@ qooxdoo can get a little quirky with its class constructors. Specifically, somet
 
 Ideally, we should be able to state a Qxia type (translating unambiguously to a qooxdoo class), list zero or more args for the constructor, and let Qxia handle the rest. We want `apply new <class> <constructo-args>`. Let us set that up.
 
-Please add this script tag to the `<head>` of `rube/resources/divakennyqx/source/index.html`:
+Please add this script tag to the `<head>` of `rube/resources/qxlogin/source/index.html`:
 ````html
   <script type="text/javascript">
     var MyTerop = {};
@@ -183,17 +179,17 @@ Please add this script tag to the `<head>` of `rube/resources/divakennyqx/source
     };
   </script>
 ````
-Sadly, with that in place we get errors almost every time we `cljsbuild`. Hopefully someday someone smarter than me can figure out how to make those go away.
+Works great, when we code MyTerop/make we get benign but alarming errors that make true errors hard to see. Hopefully someday someone smarter than I can figure out how to make those go away.
 
 We are getting downright hot. Let us complete the loop, doing our best to reproduce the qx.Mobile starter app (starting with an absolute minimum just to see our CLJS running on a device):
 ````bash
-mkdir <path2rube>/rube/src/divakenny
-cd <path2rube>/rube/src/divakenny
+mkdir <path2rube>/rube/src/loginclj
+cd <path2rube>/rube/src/loginclj
 touch core.cljs
 ````
 Please now open said core.cljs in the editor of your choice and populate it with something paralleling this:
 ````javascript
-(ns divakenny.core
+(ns loginclj.core
   (:require
    [tiltontec.model.core
     :refer-macros [c?kids]]
@@ -212,18 +208,18 @@ Please now open said core.cljs in the editor of your choice and populate it with
                (navigation-page ["Login" "/"][]
                  (label "<h1>Hi, Mom!</h>")))))
 ````
-Now we arrange for `leiningen` to compile our code and output it over in the `divakennyqx` directory where ./generate.py builds look. Please add this job spec to project.clj, perhaps just above the :hellomobile job
+Now we arrange for `leiningen` to compile our code and output it over in the `qxlogin` directory where ./generate.py builds look. Please add this job spec to project.clj, perhaps just above the :hellomobile job
 ````javascript
-   :divakenny {:source-paths ["src"]
-               :compiler {:foreign-libs [{:file "resources/divakennyqx/source/script/divakenny.js"
-                                          :provides ["divakenny"]}]
-                          :output-to "resources/divakennyqx/source/script/divakenny.js"
-                          :output-dir "resources/divakennyqx/source/script/out"
+   :loginclj {:source-paths ["src"]
+               :compiler {:foreign-libs [{:file "resources/qxlogin/source/script/loginclj.js"
+                                          :provides ["loginclj"]}]
+                          :output-to "resources/qxlogin/source/script/loginclj.js"
+                          :output-dir "resources/qxlogin/source/script/out"
                           :optimizations :whitespace}}
 ````
 And with luck we can now compile the JS for the source test of our first app:
 ````bash
-lein cljsbuild once divakenny
+lein cljsbuild once loginclj
 ````
 I aplogixe for the promised:
 ````bash
@@ -234,12 +230,12 @@ WARNING: Use of undeclared Var MyTerop/make at line 105 src/tiltontec/qxia/base.
 ````
 Make sure that our JS got generated in the right place:
 ````bash
-cd <path2rube>/rube/resources/divakennyqx
-ls source/script/divakenny.js
+cd <path2rube>/rube/resources/qxlogin
+ls source/script/loginclj.js
 ````
 We are on final approach. Modify source/index.html to know about our CLJS-originated code by adding this to the `<head>` of index.html:
 ````html
-  <script type="text/javascript" src="script/divakenny.js"></script>
+  <script type="text/javascript" src="script/loginclj.js"></script>
 ````
 ...and now build our qooxdoo _source_ variant of the app:
 ````bash
@@ -252,15 +248,15 @@ It is just "Hi, Mom!" and just a so-called development "source" build by qooxdoo
 
 We are on final approach.
 
-The first thing we need is a release build by the qooxdoo generator, which rolls everything up into a single `divakenny.js` file. Let's start by creating a dedicated `lein` job for that. 
+The first thing we need is a release build by the qooxdoo generator, which rolls everything up into a single `loginclj.js` file. Let's start by creating a dedicated `lein` job for that. 
 
-Please edit project.clj and add this "build" job under the `divakenny` source/development job:
+Please edit project.clj and add this "build" job under the `loginclj` source/development job:
 ````javascript
 :dkbuild {:source-paths ["src"]
-          :compiler {:foreign-libs [{:file "resources/divakennyqx/source/script/divakenny.js"
-                                     :provides ["divakenny"]}]
-                     :output-to "resources/divakennyqx/build/script/divakenny.js"
-                     :output-dir "resources/divakennyqx/build/script/out"
+          :compiler {:foreign-libs [{:file "resources/qxlogin/source/script/loginclj.js"
+                                     :provides ["loginclj"]}]
+                     :output-to "resources/qxlogin/build/script/loginclj.js"
+                     :output-dir "resources/qxlogin/build/script/out"
                      :optimizations :whitespace}}
 ````
 ...and have `lein` build it:
@@ -273,13 +269,13 @@ I have a note in there to retrieve the job spec for a minified version, but I su
 ````
 You can test that by opening in your browser:
 ````bash
-rube/resources/divakennyqx/build/index.html
+rube/resources/qxlogin/build/index.html
 ````
 Now again we move our qooxdoo project beef into the land of the Cordova project, but we do not want to re-patch the index.html so:
 ````bash
-cd <path2rube>/rube/divakenny/www
-rm -rf resource; cp ../../resources/divakennyqx/build/resource .
-rm -rf script; cp ../../resources/divakennyqx/build/script .
+cd <path2rube>/rube/loginclj/www
+rm -rf resource; cp ../../resources/qxlogin/build/resource .
+rm -rf script; cp ../../resources/qxlogin/build/script .
 cordova build
 ````
 Start icing the champagne...
