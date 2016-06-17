@@ -17,9 +17,8 @@ git checkout qiapreview
 Our first steps are incredibly easy. For me. We need to empower you in [qooxdoo mobile](http://manual.qooxdoo.org/5.0.1/pages/mobile/getting_started.html) and [Cordova](https://cordova.apache.org/docs/en/latest/guide/cli/index.html) by having you follow those links and work through their excellent starter tutorials. qooxdoo's is child's play if you already have Python installed and in your path. Cordova's almost killed me, but I am no Linux tooling fan.
 
 Regarding Cordova, I can vouch only for the Android variant, but feel free to try the iOS variant if that is how you roll. It might Just Work(tm). I will do so myself shortly and update this page accordingly when the results are in.
-
+#### Upto speed on qooxdoo and Cordova?
 Now please execute the shell commands below, tailoring the user-supplied names to your own idea for an app -- in my case a mobile app to be used by the staff at my favorite restaurant to help them cater to my many whims (explaining the "handle" they created for me).
-
 ````bash
 cd rube
 cordova create divakenny com.tiltontec.divakenny DivaKenny
