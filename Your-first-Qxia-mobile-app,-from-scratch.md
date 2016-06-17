@@ -1,19 +1,25 @@
 # Under construction!
 If you are coming from the [previous exercise](https://github.com/kennytilton/rube/wiki/Program-your-phone-in-five-minutes) ...uh, the tag thing did not work out. Let's start over.
 
+>Our objective: Recreate the qooxdo mobile JS starter (sorta) login screen example in pure ClojureScript.
+
+In qooxdoo one builds applications by defining custom classes (they have their own nifty OOP hack). We will write ClojureScript that dynamically assembles standard qooxdoo widgets, assisted by Qxia.
+
+Qxia is a qooxdoo wrapper driven by the ClojureScript version of Cells. For now it is just a directory within Rube. If we choose to continue with Qxia it will get its own repo. Now let us get started.
+
 Begin by cloning the repository anywhere you like:
 ````bash
 git clone https://github.com/kennytilton/rube.git
 ````
-
+From now on, where you see a path beginning `rube/...`, please understand that to mean `/path/towhere/youcloned/rube`.
 #### A qx.Mobile widget for your browser
-Our first steps are incredibly easy. For me. We need to empower you in [qooxdoo mobile](http://manual.qooxdoo.org/5.0.1/pages/mobile/getting_started.html) and [Cordova](https://cordova.apache.org/docs/en/latest/guide/cli/index.html) by having you follow those links and work through their excellent starter tutorials. qooxdoo's is child's play if you already have Python installed and in your path. Cordova's almost killed me, but I am no Linux tooling fan.
+Our first steps are incredibly easy. For me. We need to empower you in [qooxdoo mobile](http://manual.qooxdoo.org/5.0.1/pages/mobile/getting_started.html) and [Cordova](https://cordova.apache.org/docs/en/latest/guide/cli/index.html) by having you follow those links and work through their excellent starter tutorials. 
+
+qooxdoo's is child's play if you already have Python installed and in your path. Cordova's almost killed me, but I am no Linux tooling fan.
 
 Regarding Cordova, I can vouch only for the Android variant, but feel free to try the iOS variant if that is how you roll. It might Just Work(tm). I will do so myself shortly and update this page accordingly when the results are in.
 #### Up to speed on qooxdoo and Cordova?
-Now please execute the shell commands below, tailoring the user-supplied names to your own idea for an app -- in my case a mobile app to be used by the staff at my favorite restaurant to help them cater to my many whims (explaining the "handle" they created for me).
-> n.b. Wherever you see the directory `rube` from now on, please understand that to mean `/path/towhere/youcloned/rube`
-
+Now please execute the shell commands below.
 ````bash
 cd rube
 cordova create loginclj com.tiltontec.loginclj Loginclj
@@ -27,7 +33,7 @@ cordova run android
 ````
 You should see the cute Apache Cordova image.
 
-Now let us create the starter qooxdoo project we will soon be mashing into our own application, adding a `qx` suffix to avoid a clash down the road with the ClojureScript component we will name `loginclj`:
+Now let us create the starter qooxdoo project we will soon transmogrify into our own application, siwtching to the name `qxlogin` (read "login in the qooxdoo project"):
 ````bash
 cd <path2rube>/rube/resources
 create-application.py --type=mobile --name=qxlogin
@@ -38,7 +44,7 @@ cd qxlogin
 
 Onward Clojurians!
 #### Cordova, meet qooxdoo. qooxdoo, this is Cordova.
-Now let's connect the two starter projects, guided somewhat by the [qx.Mobile guidance here](http://manual.qooxdoo.org/5.0.1/pages/mobile/deployment.html#configure-cordova-for-deploying-your-qx-mobile-application) but fixing the documentation bug suggesting qooxdoo material should be copied into `assets/www`. (That gets populated (hence overwritten) by the `cordova build` command.)
+Now let's connect the two starter projects, guided somewhat by the [qx.Mobile guidance here](http://manual.qooxdoo.org/5.0.1/pages/mobile/deployment.html#configure-cordova-for-deploying-your-qx-mobile-application) but fixing the documentation bug suggesting qooxdoo material should be copied into `assets/www`. (`assets/www` actually gets populated (hence overwritten) by the `cordova build` command.)
 
 Step one is to have qooxdoo generate a "build" version...
 ````bash
@@ -55,7 +61,7 @@ rsync -r ../../resources/qxlogin/build/* .
 
 OK, the loginclj Cordova project now has the qxlogin app, but we trashed the Cordova index.html along the way so we have to recover a bit of it.
 
-Edit `<path2rube>/rube/loginclj/www/index.html and add this script tag to `<head>`:
+Edit `rube/loginclj/www/index.html and add this script tag to `<head>`:
 ````html
 <script type="text/javascript" charset="utf-8" src="cordova.js"></script>
 ````
@@ -102,7 +108,7 @@ But hey, what is open source for? I copied their hack into a clone called NaviBa
 
 Here is how you can do the same:
 ````bash
-cd <path2rube>/rube/resources/qxlogin/source/class/qxlogin
+cd rube/resources/qxlogin/source/class/qxlogin
 cp page/Overview.js NaviBack.js
 ````
 Now edit `NaviBack.js` and change the class name to match your project:
@@ -146,7 +152,7 @@ What is up with the first two lines above? qooxdoo's `generate.py` (source or bu
 
 Let us confirm that we have broken things:
 ````bash
-cd <path2rube>/rube/resources/qxlogin
+cd rube/resources/qxlogin
 ./generate.py source
 ````
 We should see approximately:
@@ -183,8 +189,8 @@ Works great, when we code MyTerop/make we get benign but alarming errors that ma
 
 We are getting downright hot. Let us complete the loop, doing our best to reproduce the qx.Mobile starter app (starting with an absolute minimum just to see our CLJS running on a device):
 ````bash
-mkdir <path2rube>/rube/src/loginclj
-cd <path2rube>/rube/src/loginclj
+mkdir rube/src/loginclj
+cd rube/src/loginclj
 touch core.cljs
 ````
 Please now open said core.cljs in the editor of your choice and populate it with something paralleling this:
@@ -221,7 +227,7 @@ And with luck we can now compile the JS for the source test of our first app:
 ````bash
 lein cljsbuild once loginclj
 ````
-I aplogixe for the promised:
+I aplogize for the promised (benign) warning noise:
 ````bash
 WARNING: No such namespace: MyTerop, could not locate MyTerop.cljs, MyTerop.cljc, or Closure namespace "" at line 105 src/tiltontec/qxia/base.cljs
 WARNING: Use of undeclared Var MyTerop/make at line 105 src/tiltontec/qxia/base.cljs
@@ -230,7 +236,7 @@ WARNING: Use of undeclared Var MyTerop/make at line 105 src/tiltontec/qxia/base.
 ````
 Make sure that our JS got generated in the right place:
 ````bash
-cd <path2rube>/rube/resources/qxlogin
+cd rube/resources/qxlogin
 ls source/script/loginclj.js
 ````
 We are on final approach. Modify source/index.html to know about our CLJS-originated code by adding this to the `<head>` of index.html:
@@ -273,7 +279,7 @@ rube/resources/qxlogin/build/index.html
 ````
 Now again we move our qooxdoo project beef into the land of the Cordova project, but we do not want to re-patch the index.html so:
 ````bash
-cd <path2rube>/rube/loginclj/www
+cd rube/loginclj/www
 rm -rf resource; cp ../../resources/qxlogin/build/resource .
 rm -rf script; cp ../../resources/qxlogin/build/script .
 cordova build
