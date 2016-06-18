@@ -1,5 +1,6 @@
 
 1. wtf
+1. wtf2
 
 If you are coming from the [previous exercise](https://github.com/kennytilton/rube/wiki/Program-your-phone-in-five-minutes) ...uh, the tag thing did not work out. Let's start over.
 
