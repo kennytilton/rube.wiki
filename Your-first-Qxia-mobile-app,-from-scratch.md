@@ -6,7 +6,7 @@ In qooxdoo one builds applications by defining custom classes. (They have their 
 
 Qxia is a qooxdoo wrapper masking that excellent library's quirks and procedural orientation, as well as leveraging the expressiveness of ClojureScript version of Cells. For now Qxia is just a directory within Rube. If we choose to continue with Qxia it will get its own repo.
 
-> Pro tip: we will be bouncing around between three projects, Cordova, qooxdoo, and our CLJS app. I have terminals dedicated to each, all under Ubuntu `byobu` with mnemonic screen names (`control-a comma`) "mylogin", "qxlogin", and "lein" (and others).
+> Pro tip: we will be bouncing around between three projects, Cordova, qooxdoo, and our CLJS app. I have terminals dedicated to each, all under Ubuntu `byobu` with mnemonic screen names (`control-a comma`) "mylogin" (or "cordova"), "qxlogin", and "lein" (and others).
 
 Let us begin by cloning the Rube repository anywhere you like:
 ````bash
