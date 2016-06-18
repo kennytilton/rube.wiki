@@ -135,9 +135,11 @@ So we will reference classes on the fly and not find them.
 
 Because `generate.py` did not see us using them in static source. 
 
-Explaining those first two lines (in static source) which make clear to generate.py our intentions.
+Explaining that first line (in static source Application.js) which makes clear to generate.py our intentions.
 
-> For fun, after things are working, comment those lines out and re-generate.py so you get used to the resulting error. It will come up when on a rare occasion you decide to use a new qooxdoo class and forget to add a mention thereof to Application.js.
+QED
+
+> For fun, after things are working, comment that line out and re-generate.py so you get used to the resulting error. It will come up when on a rare occasion you decide to use a new qooxdoo class and forget to add a mention thereof to Application.js.
 > ps. My working code lists dozens of classes in my Application.js. The configuration of qooxdoo's generator offers [promising options](http://qooxdoo.readthedocs.io/en/latest/pages/tool/generator/generator_config_articles.html) in re avoiding that, but I have not been able to make any of them work more simply than just listing classes in Application.js as we decide to use them.
 
 Let us confirm that we have broken things:
