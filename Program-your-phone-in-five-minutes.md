@@ -73,7 +73,7 @@ _Now_ after quite a delay you might see the app appear.
 
 And right away we see (as promised) a glitch: the carousel panels are a whisker more narrow than the carousel thinks. On the first panel I see a dozen pixels of the second along the right edge. When I swipe left (mouse or finger) to the second panel, that same region is clipped on the left. I burned thirty minutes trying to make this go away then just tossed it into [PivotalTracker](https://www.pivotaltracker.com/story/show/121597957) (another good place for bug reports).
 
-Also, if you tap the face, you will see double-drawing of the face, one offset vertically and partially masked. Momma don't let your children grow up to be programmers.
+Also, if you tap the face, you will see double-drawing of the face, one offset vertically and partially masked. Momma don't let your babies grow up to be programmers.
 #### A look under the hood
 [Note that we are still on tag `qxiapreview`.]
 
