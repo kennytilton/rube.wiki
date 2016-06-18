@@ -124,20 +124,21 @@ rube/resources/qxlogin/source/class/qxlogin/Application.js
 Delete that code (or comment it out to make falling back for sanity checks easier) and replace it with this code. btw, this temporarily breaks our app, so do not try building/testing for a while:
 ````javascript
       qx.ui.mobile.page.Manager;
+      qx.ui.mobile.page.NavigationPage;
       loginclj.core.loginclj(this, this._show);
 ````
 [Yeah, if we made the `show` function public we could just pass in `this` the app, but I usually do not get fancy like that this early on.]
 
-What is up with the first line above? 
+What is up with the first two lines above? 
 
 1. qooxdoo's `generate.py` (source or build) decides which classes to include in its output by examining our static source. 
 1. We dynamic language folk do not play static source.
 1. So we will reference classes on the fly and not find them.
 1. Because `generate.py` did not see us using them in static source. 
-1. Explaining that first line (in static source Application.js) which makes clear to generate.py our intentions.
+1. Explaining the first two lines (in static source Application.js) which make clear to generate.py our intentions.
 1. QED
 
-> For fun, after things are working, comment that line out and re-generate.py so you get used to the resulting error. It will come up when on a rare occasion you decide to use a new qooxdoo class and forget to add a mention thereof to Application.js.
+> For fun, after things are working, comment those lines out and re-generate.py so you get used to the resulting error (which will likely be highly inscrutable and about `null`). It will come up when on a rare occasion you decide to use a new qooxdoo class and forget to add a mention thereof to Application.js.
 > ps. My working code lists dozens of classes in my Application.js. The configuration of qooxdoo's generator offers [promising options](http://qooxdoo.readthedocs.io/en/latest/pages/tool/generator/generator_config_articles.html) in re avoiding that, but I have not been able to make any of them work more simply than just listing classes in Application.js as we decide to use them.
 
 Let us confirm that we have broken things:
