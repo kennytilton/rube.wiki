@@ -4,7 +4,7 @@ If you are coming from the [previous exercise](https://github.com/kennytilton/ru
 
 In qooxdoo one builds applications by defining custom classes. (They have their own nifty OOP hack.) We instead will write ClojureScript that dynamically assembles standard qooxdoo widgets, assisted by Qxia.
 
-Qxia is a qooxdoo wrapper masking that excellent library's quirks and procedural orientation, as well as leveraging the expressiveness of ClojureScript version of Cells. For now Qxia is just a directory within Rube. If we choose to continue with Qxia it will get its own repo.
+Qxia is a qooxdoo wrapper masking that excellent library's quirks and procedural orientation, as well as leveraging the expressiveness of the ClojureScript version of Cells. For now Qxia is just a directory within Rube. If we choose to continue with Qxia it will get its own repo.
 
 > Pro tip: we will be bouncing around between three projects, Cordova, qooxdoo, and our CLJS app. I have terminals dedicated to each, all under Ubuntu `byobu` with mnemonic screen names (`control-a comma`) "mylogin" (or "cordova"), "qxlogin", and "lein" (and others).
 
