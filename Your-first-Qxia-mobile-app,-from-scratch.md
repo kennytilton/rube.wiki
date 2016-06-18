@@ -1,6 +1,6 @@
 If you are coming from the [previous exercise](https://github.com/kennytilton/rube/wiki/Program-your-phone-in-five-minutes) ...uh, the tag thing did not work out. Let's start over.
 
->Our objective: Recreate the qooxdo mobile JS (sorta) login screen example in pure ClojureScript.
+>Our objective: Recreate the qooxdo mobile login screen example in pure ClojureScript.
 
 In qooxdoo one builds applications by defining custom classes (they have their own nifty OOP hack). We will write ClojureScript that dynamically assembles standard qooxdoo widgets, assisted by Qxia.
 
