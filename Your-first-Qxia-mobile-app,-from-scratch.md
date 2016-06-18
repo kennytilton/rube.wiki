@@ -199,7 +199,7 @@ Please now open said core.cljs in the editor of your choice and populate it with
 
 (defn ^:export loginclj [this shower]
   ;;
-  ;; let's learn about all this in the
+  ;; we will learn about all this in the
   ;; next phase where we really build out the login
   ;;
    (qx-make ::qxty/Mobile
