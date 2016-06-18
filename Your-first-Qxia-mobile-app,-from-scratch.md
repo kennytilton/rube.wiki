@@ -1,8 +1,4 @@
 
-1. wtf
-1. wtf2
-1. ykm
-
 If you are coming from the [previous exercise](https://github.com/kennytilton/rube/wiki/Program-your-phone-in-five-minutes) ...uh, the tag thing did not work out. Let's start over.
 
 >Our objective: Over the next two sessions, recreate the qooxdoo mobile login screen example in pure ClojureScript. This first session is dedicated to the "hello, world" of seeing _our_ CLJS running on our mobile device atop the qooxdoo JS library and Cells. The next session will flesh out the actual login example.
@@ -133,6 +129,7 @@ Delete that code (or comment it out to make falling back for sanity checks easie
 [Yeah, if we made the `show` function public we could just pass in `this` the app, but I usually do not get fancy like that this early on.]
 
 What is up with the first line above? 
+
 1. qooxdoo's `generate.py` (source or build) decides which classes to include in its output by examining our static source. 
 1. We dynamic language folk do not play static source.
 1. So we will reference classes on the fly and not find them.
