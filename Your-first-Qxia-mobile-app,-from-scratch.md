@@ -62,7 +62,7 @@ rsync -r ../../resources/qxlogin/build/* .
 
 OK, the mylogin Cordova project now has the qxlogin app, but we trashed the Cordova index.html along the way so we have to recover a bit of it.
 
-Edit `rube/loginclj/www/index.html and add this script tag to the <head> section:
+Edit `rube/loginclj/www/index.html` and add this script tag to the `<head>` section:
 ````html
 <script type="text/javascript" charset="utf-8" src="cordova.js"></script>
 ````
