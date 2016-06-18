@@ -128,7 +128,7 @@ And now the code, en masse, but showing just the first two children of the group
                           :happy :whatever
                           :whatever :sad)))}))
 ````
-As the notes suggested, the above form returns an atom (a) containing a map and (b) with `meta` where `::qxty/m.Mobile` is the `:type`. Let us call such beasts "models of type m.Group" or just "m.Groups". Code not shown will add this model as the child of some larger model, leading eventually up to a page (`m.NavigationPage`) and then our app (`Mobile`).
+As the notes suggested, the above form returns an atom (a) containing a map and (b) with `meta` where `::qxty/m.Group` is the `:type`. Let us call such beasts "models of type m.Group" or just "m.Groups". Code not shown will add this model as the child of some larger model, leading eventually up to a page (`m.NavigationPage`) and then our app (`Mobile`).
 
 Aw, shucks, let us just look at the `group` macro (in tiltontec.qxia.macros):
 ````javascript
