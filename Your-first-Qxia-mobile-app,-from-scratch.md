@@ -139,7 +139,7 @@ Scroll down to the last page and find this code:
       this.getRouting().onGet("/", this._show, login);
       this.getRouting().onGet("/overview", this._show, overview);
 ````
-Delete that code (or comment it out to make falling back for sanity checks easier) and replace it with this code tailored to your chosen application name _without the qx suffix_ since this function will come from the land of ClojureScript. btw, this temporarily breaks our app:
+Delete that code (or comment it out to make falling back for sanity checks easier) and replace it with this code. btw, this temporarily breaks our app, so do not try building/testing for a while:
 ````javascript
       qxlogin.NaviBack;
       qx.ui.mobile.page.Manager;
@@ -157,8 +157,8 @@ Because `generate.py` did not see us using them in static source.
 
 Explaining those first two lines, which make clear to generate.py our intentions. 
 
-> For fun, after things are working, comment those lines out and re-generate.py so you get used to the resulting error.
-> My working code lists dozens of classes in my Application.js. The configuration of qooxdoo's generator offers promising options in re avoiding that, but I have not been able to make any of them work any more simply than just listing classes in Application.js as I decide to use them.
+> For fun, after things are working, comment those lines out and re-generate.py so you get used to the resulting error. It will come up when on a rare occasion you decide to use a new qooxdoo class and forget to add a mention thereof to Application.js.
+> ps. My working code lists dozens of classes in my Application.js. The configuration of qooxdoo's generator offers promising options in re avoiding that, but I have not been able to make any of them work any more simply than just listing classes in Application.js as I decide to use them.
 
 Let us confirm that we have broken things:
 ````bash
@@ -203,7 +203,7 @@ mkdir rube/src/loginclj
 cd rube/src/loginclj
 touch core.cljs
 ````
-Please now open said core.cljs in the editor of your choice and populate it with something paralleling this:
+Please now open said core.cljs in the editor of your choice and populate it with something this:
 ````javascript
 (ns loginclj.core
   (:require
@@ -229,7 +229,7 @@ Please now open said core.cljs in the editor of your choice and populate it with
                   [:qx-class js/qxlogin.NaviBack] ;; override default nav page
                  (label "<h1>Hi, Mom!</h>")))))
 ````
-Now we arrange for `leiningen` to compile our code and output it over in the `qxlogin` directory where ./generate.py builds look. Please add this job spec to project.clj, perhaps just above the :hellomobile job
+Now we arrange for `leiningen` to compile our code and output it over in the `qxlogin` directory where `./generate.py build`s will find it. Please add this job spec to project.clj, perhaps just above the :hellomobile job:
 ````javascript
    :loginclj {:source-paths ["src"]
                :compiler {:foreign-libs [{:file "resources/qxlogin/source/script/loginclj.js"
@@ -254,7 +254,7 @@ Make sure that our JS got generated in the right place:
 cd rube/resources/qxlogin
 ls source/script/loginclj.js
 ````
-Modify source/index.html to know about our CLJS-originated code by adding this to the `<head>` of index.html:
+Modify source/index.html to load our CLJS-originated code by adding this to the `<head>` of index.html:
 ````html
   <script type="text/javascript" src="script/loginclj.js"></script>
 ````
@@ -269,9 +269,9 @@ It is just "Hi, Mom!" and just a so-called development "source" build by qooxdoo
 
 We are on final approach.
 
-The first thing we need is a release build by the qooxdoo generator, which rolls everything up into a single `loginclj.js` file. Let's start by creating a dedicated `lein` job for that. 
+The first thing we need is a release build by the qooxdoo generator, which rolls everything up into a single `loginclj.js` file. (The `source` build actually uses relative paths to reference files in the qooxdoo installation directory). 
 
-Please edit project.clj and add this "build" job under the `loginclj` source/development job:
+We start by creating a dedicated `lein` job for that. Please edit project.clj and add this "build" job under the `loginclj` source/development job:
 ````javascript
 :logincljbuild {:source-paths ["src"]
           :compiler {:foreign-libs [{:file "resources/qxlogin/source/script/loginclj.js"
@@ -283,9 +283,7 @@ Please edit project.clj and add this "build" job under the `loginclj` source/dev
 ...and have `lein` build it:
 ````bash
 lein cljsbuild logincljbuild once
-````
-I have a note in there to retrieve the job spec for a minified version, but I suspect we can rely on the qooxdoo generator for that:
-````bash
+cd rube/resources/qxlogin
 ./generate.py build
 ````
 You can test that by opening in your browser:
@@ -301,7 +299,7 @@ That again trashed our index.html, so again we have to restore the script tag th
 ````html
 <script type="text/javascript" charset="utf-8" src="cordova.js"></script>
 ````
-The good news is that moving forward we rarely need to alter the index.html, so in the future we can selectively rsync just the resource and script subdirectories.
+The good news is that moving forward we rarely need to alter the index.html, so in the future we can selectively rsync just the resource and script subdirectories. I guess we can also script that tag back in automatically.
  
 Start icing the champagne...
 ````bash
