@@ -147,7 +147,7 @@ cd rube/resources/qxlogin
 ````
 We should see approximately:
 ````bash
-Warning: qxiacore.Application (66): Unknown global symbol used: loginclj.core.loginclj
+Warning: qxlogin.Application (66): Unknown global symbol used: loginclj.core.loginclj
 ````
 No surprise -- we have not yet written that. But guess what? Even after we do we will still get that warning. The warning is benign, but who likes warnings?
 
