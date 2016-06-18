@@ -54,7 +54,6 @@ cd rube/resources/qxlogin
  and then copy it to the Cordova world:
 ````bash
 cd rube/loginclj/www
-mv index.html index.html.bak
 rsync -r ../../resources/qxlogin/build/* .
 ````
 > If we are going to continue with Qxia we should figure out how to automate the above with the [qooxdoo generator](http://manual.qooxdoo.org/5.1/pages/tool/generator/generator.html). It looks like we could automate the rsync as well as the following steps, and even use its `watch` capability to do so as we work. Or we could just make it a separate `job`, include `cordova run android`, and have, say, `./generate.py cordova` bringing our app on our table in one go.
@@ -213,7 +212,17 @@ Please now open said core.cljs in the editor of your choice and populate it with
    [tiltontec.qxia.macros
     :refer-macros [navigation-page]]))
 
-(defn ^:export appinit [this shower]
+(defmethod qxia-type-to-qx-class ::qxty/m.NavigationPage [type]
+  ;;
+  ;; override qooxdoo class to which qooxdoo class our m.NavigationPage type maps
+  ;;
+  js/qxlogin.NaviBack)
+
+(defn ^:export loginclj [this shower]
+  ;;
+  ;; let's learn about all this in the
+  ;; next phase where we really build out the login
+  ;;
    (qx-make ::qxty/Mobile
      :qx-me this
      :pager (new js/qx.ui.mobile.page.Manager false)
@@ -247,7 +256,7 @@ Make sure that our JS got generated in the right place:
 cd rube/resources/qxlogin
 ls source/script/loginclj.js
 ````
-We are on final approach. Modify source/index.html to know about our CLJS-originated code by adding this to the `<head>` of index.html:
+Modify source/index.html to know about our CLJS-originated code by adding this to the `<head>` of index.html:
 ````html
   <script type="text/javascript" src="script/loginclj.js"></script>
 ````
@@ -266,7 +275,7 @@ The first thing we need is a release build by the qooxdoo generator, which rolls
 
 Please edit project.clj and add this "build" job under the `loginclj` source/development job:
 ````javascript
-:dkbuild {:source-paths ["src"]
+:logincljbuild {:source-paths ["src"]
           :compiler {:foreign-libs [{:file "resources/qxlogin/source/script/loginclj.js"
                                      :provides ["loginclj"]}]
                      :output-to "resources/qxlogin/build/script/loginclj.js"
@@ -275,7 +284,7 @@ Please edit project.clj and add this "build" job under the `loginclj` source/dev
 ````
 ...and have `lein` build it:
 ````bash
-lein cljsbuild dkbuild once
+lein cljsbuild logincljbuild once
 ````
 I have a note in there to retrieve the job spec for a minified version, but I suspect we can rely on the qooxdoo generator for that:
 ````bash
@@ -287,13 +296,20 @@ rube/resources/qxlogin/build/index.html
 ````
 Now again we move our qooxdoo project beef into the land of the Cordova project, but we do not want to re-patch the index.html so:
 ````bash
-cd rube/loginclj/www
-rm -rf resource; cp ../../resources/qxlogin/build/resource .
-rm -rf script; cp ../../resources/qxlogin/build/script .
-cordova build
+cd rube/mylogin/www
+rsync -r ../../resources/qxlogin/build/* .
 ````
+That again trashed our index.html, so again we have to restore the script tag that pulls in Cordova. Please add this tag to the `<head>` of `rube/mylogin/www/index.html`:
+````html
+<script type="text/javascript" charset="utf-8" src="cordova.js"></script>
+````
+The good news is that moving forward we rarely need to alter the index.html, so in the future we can selectively rsync just the resource and script subdirectories.
+ 
 Start icing the champagne...
 ````bash
+cordova build
 cordova run android
 ````
-If you know your K&R, getting to "hello, world" is specifically about the surprising amount of cruft we must sort through before actually getting on with coding. The qx.Mobile starter app does quite a bit more than say "Hi, mom!". In our next installment we will replicate that more faithfully. Let us actually [some qx.Mobile coding](https://github.com/kennytilton/rube/wiki/Replicating-the-qx.Mobile-starter-app-with-ClojureScript) in ClojureScript and Qxia.
+If you know your K&R, getting to "hello, world" is specifically about the surprising amount of tooling we must sort through before actually getting on with coding. The qx.Mobile starter app does quite a bit more than say "Hi, Mom!", but the tooling is behind us. 
+
+In our next installment we will replicate that faithfully. Let's get on with [some qx.Mobile coding](https://github.com/kennytilton/rube/wiki/Replicating-the-qx.Mobile-starter-app-with-ClojureScript) in ClojureScript and Qxia.
