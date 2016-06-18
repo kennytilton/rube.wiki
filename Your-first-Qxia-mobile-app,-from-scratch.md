@@ -1,28 +1,31 @@
 If you are coming from the [previous exercise](https://github.com/kennytilton/rube/wiki/Program-your-phone-in-five-minutes) ...uh, the tag thing did not work out. Let's start over.
 
->Our objective: Recreate the qooxdo mobile login screen example in pure ClojureScript.
+>Our objective: Over the next two sessions, recreate the qooxdoo mobile login screen example in pure ClojureScript. This first session is dedicated to the "hello, world" of seeing _our_ CLJS running on our mobile device atop the qooxdoo JS library and Cells. The next session will flesh out the actual login example.
 
-In qooxdoo one builds applications by defining custom classes (they have their own nifty OOP hack). We will write ClojureScript that dynamically assembles standard qooxdoo widgets, assisted by Qxia.
+In qooxdoo one builds applications by defining custom classes. (They have their own nifty OOP hack.) We instead will write ClojureScript that dynamically assembles standard qooxdoo widgets, assisted by Qxia.
 
-Qxia is a qooxdoo wrapper driven by the ClojureScript version of Cells. For now it is just a directory within Rube. If we choose to continue with Qxia it will get its own repo. Now let us get started.
+Qxia is a qooxdoo wrapper masking that excellent library's quirks and procedural orientation, as well as leveraging the expressiveness of ClojureScript version of Cells. 
 
-Begin by cloning the repository anywhere you like:
+>For now Qxia is just a directory within Rube. If we choose to continue with Qxia it will get its own repo.
+
+> Pro tip: we will be bouncing around between three projects, Cordova, qooxdoo, and our CLJS app. I have terminals dedicated to each, all under Ubuntu `byobu` with mnemonic screen names (`control-a comma`) "mylogin", "qxlogin", and "lein" (and others).
+Let us begin by cloning the Rube repository anywhere you like:
 ````bash
 git clone https://github.com/kennytilton/rube.git
 ````
-From now on, where you see a path beginning `rube/...`, please understand that to mean `/path/towhere/youcloned/rube`.
+From now on, where you see a path beginning `rube/...`, please understand that to mean `/path/to/where/you/cloned/rube`.
 #### A qx.Mobile widget for your browser
 Our first steps are incredibly easy. For me. We need to empower you in [qooxdoo mobile](http://manual.qooxdoo.org/5.0.1/pages/mobile/getting_started.html) and (optionally) [Cordova](https://cordova.apache.org/docs/en/latest/guide/cli/index.html) by having you follow those links and work through their excellent starter tutorials. 
 
 qooxdoo's is child's play if you already have Python installed and in your path. Cordova's almost killed me, but I am no Linux tooling fan. It is optional because one tests in a browser during development.
 
-Regarding Cordova, I can vouch only for the Android variant, but feel free to try the iOS variant if that is how you roll. It might Just Work(tm). I will do so myself shortly and update this page accordingly when the results are in.
+Regarding Cordova, I can vouch only for the Android variant, but feel free to try the iOS variant and/or PhoneGap if that is how you roll. It might Just Work(tm). I will do so myself shortly and update this page accordingly when the results are in.
 #### Up to speed on qooxdoo and Cordova?
 Now please execute the shell commands below.
 ````bash
 cd rube
 cordova create mylogin com.tiltontec.mylogin MyLogin
-cd loginclj
+cd mylogin
 cordova platform add android
 cordova build
 ````
@@ -34,7 +37,7 @@ You should see the cute Apache Cordova image.
 
 Now let us create the starter qooxdoo project we will soon transmogrify into our own application, siwtching to the name `qxlogin` (read "login in the qooxdoo project"):
 ````bash
-cd <path2rube>/rube/resources
+cd rube/resources
 create-application.py --type=mobile --name=qxlogin
 cd qxlogin
 ./generate.py source
@@ -52,18 +55,19 @@ cd rube/resources/qxlogin
 ````
  and then copy it to the Cordova world:
 ````bash
-cd rube/loginclj/www
+cd rube/mylogin/www
+rm index.html
 rsync -r ../../resources/qxlogin/build/* .
 ````
 > If we are going to continue with Qxia we should figure out how to automate the above with the [qooxdoo generator](http://manual.qooxdoo.org/5.1/pages/tool/generator/generator.html). It looks like we could automate the rsync as well as the following steps, and even use its `watch` capability to do so as we work. Or we could just make it a separate `job`, include `cordova run android`, and have, say, `./generate.py cordova` bringing our app on our table in one go.
 
-OK, the loginclj Cordova project now has the qxlogin app, but we trashed the Cordova index.html along the way so we have to recover a bit of it.
+OK, the mylogin Cordova project now has the qxlogin app, but we trashed the Cordova index.html along the way so we have to recover a bit of it.
 
 Edit `rube/loginclj/www/index.html and add this script tag to `<head>`:
 ````html
 <script type="text/javascript" charset="utf-8" src="cordova.js"></script>
 ````
-> Caveat: the qooxdoo deployment doc worries about matching the `src` attribute above with the actual `cordova<version>.js` generated by Cordova, but that may be obsolete advice: when I generate Corova projects now the reference is to plain `cordova.js` as shown above.
+> Caveat: the qooxdoo deployment doc worries about matching the `src` attribute above with the actual `cordova<version>.js` generated by Cordova, but that may be obsolete advice: when I generate Cordova projects now the reference is to plain `cordova.js` as shown above.
 
 My whole file now looks like this:
 ````html
@@ -90,7 +94,7 @@ Now we are ready to go:
 cordova build
 cordova run android
 ````
-If all goes well you should now see the qx.Mobile starter app featuring a not too rigorous login process on your Android device.
+If all goes well you should now see the qx.Mobile starter app featuring a not too rigorous login on your Android device.
 
 Yowza! We are getting warm.
 
@@ -107,9 +111,9 @@ But hey, what is open source for? I copied their hack into a clone called NaviBa
 Here is how you can do the same:
 ````bash
 cd rube/resources/qxlogin/source/class/qxlogin
-cp page/Overview.js NaviBack.js
+cp rube/resources/qxialib/NaviBack.js .
 ````
-Now edit `NaviBack.js` and change the class name to match our project:
+Now edit `qxlogin/.../NaviBack.js` and change the class name to match our project:
 ````
 qx.Class.define("qxlogin.NaviBack",
 { ...etc...
@@ -152,9 +156,10 @@ So we will reference classes on the fly and not find them.
 
 Because `generate.py` did not see us using them in static source. 
 
-Explaining those first two lines, which make clear to generate.py our intentions.
+Explaining those first two lines, which make clear to generate.py our intentions. 
 
 > For fun, after things are working, comment those lines out and re-generate.py so you get used to the resulting error.
+> My working code lists dozens of classes in my Application.js. The configuration of qooxdoo's generator offers promising options in re avoiding that, but I have not been able to make any of them work any more simply than just listing classes in Application.js as I decide to use them.
 
 Let us confirm that we have broken things:
 ````bash
@@ -191,7 +196,7 @@ Please add this script tag to the `<head>` of `rube/resources/qxlogin/source/ind
     };
   </script>
 ````
-Works great, but when we code MyTerop/make we get benign but alarming errors that make true errors hard to see. Hopefully someday someone smarter than I can figure out how to make those go away.
+Works great, but when we code calls to MyTerop/make we get benign but alarming CLJ compilation errors that make true errors hard to see. Hopefully someone smarter than I can figure out how to make those go away.
 
 We are getting downright hot. Let us complete the loop with an absolute minimum of the qooxdoo login example as a significant baby step after which we will see our CLJS running on a device:
 ````bash
@@ -211,12 +216,6 @@ Please now open said core.cljs in the editor of your choice and populate it with
    [tiltontec.qxia.macros
     :refer-macros [navigation-page]]))
 
-(defmethod qxia-type-to-qx-class ::qxty/m.NavigationPage [type]
-  ;;
-  ;; override qooxdoo class to which qooxdoo class our m.NavigationPage type maps
-  ;;
-  js/qxlogin.NaviBack)
-
 (defn ^:export loginclj [this shower]
   ;;
   ;; let's learn about all this in the
@@ -227,7 +226,8 @@ Please now open said core.cljs in the editor of your choice and populate it with
      :pager (new js/qx.ui.mobile.page.Manager false)
      :shower shower
      :kids (c?kids
-               (navigation-page ["Login" "/"][]
+               (navigation-page ["Login" "/"]
+                  [:qx-class js/qxlogin.NaviBack] ;; override default nav page
                  (label "<h1>Hi, Mom!</h>")))))
 ````
 Now we arrange for `leiningen` to compile our code and output it over in the `qxlogin` directory where ./generate.py builds look. Please add this job spec to project.clj, perhaps just above the :hellomobile job
