@@ -28,7 +28,7 @@ cd rube
 ```
 and _still on the master branch_ check out the _tag_ `qxiapreview`:
 ````bash
-git checkout qiapreview
+git checkout qxiapreview
 ````
 ### Tag qxiapreview -- A qx.Mobile widget for your browser
 We will walk through actually building an app for your mobile device shortly, but let us get the big picture first.
