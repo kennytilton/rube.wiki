@@ -87,7 +87,29 @@ Now edit `qxlogin/.../NaviBack.js` and change the class name to match our projec
 qx.Class.define("qxlogin.NaviBack",
 { ...etc...
 ````
-On we go.
+...and finally make use of that class on the overview page, modifying that source to look like this:
+````javascript
+(defn make-overview []
+  (navigation-page ["Overview" "/overview"]
+    [:showBackButton true
+     :backButtonText "Back"
+     :qx-class js/qxlogin.NaviBack] ;; <-- override
+    (label "<h1>Our first app!</h>")))
+````
+And now we should see an error if we reload the page with the browser debug console open:
+````
+ERROR! qx-class-new> key class specified but nil Do we need a new qx class mention in Application.
+````
+(I need to tighten up the punctuation.)
+
+Ah, yes. We must adds a simple mention of qxlogin.NaviBack to Application.js, so the interesting bit looks like this:
+````javascript
+      qx.ui.mobile.page.Manager;
+      qx.ui.mobile.page.NavigationPage;
+      qxlogin.NaviBack;
+      loginclj.core.loginclj(this, this._show);
+````
+The good news is that as long as we are loading the source version we do not need to redo `./generate.py source` because all that is loaded dynamically. We just have to remember to redo `./generate.py build` when it is time to test that and/or deploy to a device.
 ####A proper (but still forgivng) login interface.
 [RSN]
 
