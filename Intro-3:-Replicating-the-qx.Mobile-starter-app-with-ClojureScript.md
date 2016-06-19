@@ -5,7 +5,7 @@ You need not have read [Part I](https://github.com/kennytilton/rube/wiki/Program
 ###Beyond "Hi, Mom!"
 Now that we have "Hi, Mom!" running on your mobile device (or just in your browser if you are content with that), let us do our best to faithfully recreate the starter app created automatically by qooxdoo when we create a new mobile project.
 
-Again assuming you are continnuing on from the prerequisite Part II, let's take a look around in the qooxdoo version:
+Again assuming you are continuing on from the prerequisite Part II, let's take a look around in the qooxdoo version:
 ````bash
 cd rube/resources/qxlogin/source/class/qxlogin
 ````
@@ -62,7 +62,7 @@ Please edit loginclj.cljs to contain this:
 ````
 Some notes:
 + The two parameters to `navigation-page` become the title and end-point
-+ `routing-get` hides just a few lines of boilerplate that takes care of page navigation in the qooxdoo framework
++ `routing-get` hides just a few lines of boilerplate that take care of page navigation in the qooxdoo framework
 + `:showBackButton` and `:backButtonText` are navigation page properties passed straight through to qooxdoo
 
 If you have this running in a shell:
