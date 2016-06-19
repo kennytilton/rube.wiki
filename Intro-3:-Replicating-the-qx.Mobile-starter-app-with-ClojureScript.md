@@ -13,8 +13,8 @@ cd rube/resources/qxlogin/source/class/qxlogin
 ````
 You may have elected to trash the starting point in Application.js, so here is that:
 ````javascript
-      var login = new h.page.Login();
-      var overview = new hellologin.page.Overview();
+      var login = new qxlogin.page.Login();
+      var overview = new qxlogin.page.Overview();
 
       // Add the pages to the page manager.
       var manager = new qx.ui.mobile.page.Manager(false);
