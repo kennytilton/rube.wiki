@@ -100,7 +100,7 @@ ERROR! qx-class-new> key class specified but nil Do we need a new qx class menti
 ````
 (I need to tighten up the punctuation!)
 
-Ah, yes. We must add a simple mention of qxlogin.NaviBack to Application.js to get qooxdoo to load it. Please edit the interesting bit of Application.js to looks like this:
+Ah, yes. We must add a simple mention of qxlogin.NaviBack to Application.js to get qooxdoo to load it. Please edit the interesting bit of Application.js to look like this:
 ````javascript
       qx.ui.mobile.page.Manager;
       qx.ui.mobile.page.NavigationPage;
