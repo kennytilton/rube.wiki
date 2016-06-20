@@ -1,6 +1,6 @@
 Welcome to part III of this introduction to programming a mobile device with ClojureScript and Cells.
 ##Warning: This section not yet proof-read! (Today, though.)
-You need not have read [Part I](https://github.com/kennytilton/rube/wiki/Program-your-phone-in-five-minutes), but [Part II](https://github.com/kennytilton/rube/wiki/Your-first-Qxia-mobile-app,-from-scratch) is quite the prerequisite.
+You need not have read [Part I](https://github.com/kennytilton/rube/wiki/Program-your-phone-in-five-minutes), but [Part II](https://github.com/kennytilton/rube/wiki/Intro-2:-Your-first-Qxia-mobile-app,-from-scratch) is quite the prerequisite.
 
 ###Beyond "Hi, Mom!"
 Now that we have "Hi, Mom!" running on your mobile device (or just in your browser if you are content with that), let us do our best to faithfully recreate the starter app created automatically by qooxdoo when we create a new mobile project.
