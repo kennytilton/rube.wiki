@@ -3,13 +3,9 @@ Welcome to part III of this introduction to programming a mobile device with Clo
 You need not have read [Part I](https://github.com/kennytilton/rube/wiki/Intro-1:----Program-your-phone-in-five-minutes), but [Part II](https://github.com/kennytilton/rube/wiki/Intro-2:-Your-first-Qxia-mobile-app,-from-scratch) is quite the prerequisite.
 
 ###Beyond "Hi, Mom!"
-Now that we have "Hi, Mom!" running on your mobile device (or just in your browser if you are content with that), let us do our best to faithfully recreate the starter app created automatically by qooxdoo when we create a new mobile project.
+Now that we have "Hi, Mom!" running on your mobile device (or just in your browser if you are content with that), let us do our best to faithfully recreate the starter app created provided by qooxdoo when we create (with `create-application`) a new mobile project.
 
-Again assuming you are continuing on from the prerequisite Part II, let's take a look around in the qooxdoo version:
-````bash
-cd rube/resources/qxlogin/source/class/qxlogin
-````
-You may have elected to trash the starting point in Application.js, so here it is again:
+Again assuming you are continuing on from the prerequisite Part II, let us take a look around in the qooxdoo version. You may have elected to trash the starting point in `rube/resources/qxlogin/source/class/qxlogin/Application.js`, so here it is again:
 ````javascript
       var login = new qxlogin.page.Login();
       var overview = new qxlogin.page.Overview();
@@ -25,11 +21,11 @@ You may have elected to trash the starting point in Application.js, so here it i
       this.getRouting().onGet("/", this._show, login);
       this.getRouting().onGet("/overview", this._show, overview);
 ````
-Not too bad, with much encapsulated in the login and overview class definitions. Two can play at that game, but with Qxia and Cells in general we need not be forever defining new classes. Instead, we compose with functions returning stock* qooxdoo entities which get intelligently assembled by Qxia internals (which are quite simple if you choose to dig into the `observe` methods on the all-import `:kids` slot).
+Not too bad, with much encapsulated in the Login and Overview class definitions. Two can play at that game, but with Qxia and Cells in general we need not be forever defining new classes. Instead, we compose with functions returning stock* qooxdoo entities which get intelligently assembled by Qxia internals (which are quite simple if you choose to dig into the `observe` methods on the all-import `:kids` slot).
 
-> Note that one win from using Cells is that widgets are now an order of magnitude more re-usable, because different properties of different instances can be expressed with different rules and now, with Cells 4, different observers and change detectors. And in the land of Clojure* and Javascript we can define new properties for instances as we like.
+> * Note that one win from using Cells is that widgets are now an order of magnitude more re-usable, because different properties of different instances can be expressed with different rules and now, with Cells 4, different observers and change detectors. Oh, and in the land of Clojure* and Javascript we can define new properties for instances as we like.
 
-Please edit loginclj.cljs to contain this:
+Please edit loginclj.cljs to be this in its entirety:
 ````javascript
  (ns loginclj.core
   (:require
@@ -61,9 +57,12 @@ Please edit loginclj.cljs to contain this:
     (label "<h1>Our first app!</h>")))
 ````
 Some notes:
-+ The two parameters to `navigation-page` become the title and end-point
-+ `routing-get` hides just a few lines of boilerplate that take care of page navigation in the qooxdoo framework
-+ `:showBackButton` and `:backButtonText` are navigation page properties passed straight through to qooxdoo
++ `:qx-me this` -- ClojureScript/Qxia models need to know the qooxdoo instance they are controlling;
++ `(c?kids ...)` or `(c? (the-kids ...))` -- both allow container children to be computed by a rule which also crucially defers their creation until the right time to make both Cells and qooxdoo happy;
++ Passing `false` to the page manager says "this is not a tablet". The qooxdoo doc suggests passing null would cause qooxdoo to decide the device itself. I have not had great luck doig that. Left as exercise;
++ The two parameters to `navigation-page` become the title and end-point;
++ `routing-get` hides just a few lines of boilerplate which take care of page navigation in the qooxdoo framework;
++ `:showBackButton` and `:backButtonText` are navigation page properties passed straight through to qooxdoo;
 + I do not mean to tell you my problems (as a Qxia developer) but if you check out `tiltontec.qxia.widget.cljs` you will find `qx-initialize` and `observe :kids` specialized on `m.NavigationPage`, ironing out some idiosyncracies in their assembly.
 
 If you have this running in a shell:
@@ -83,7 +82,7 @@ Here is how you can do the same (deliberately triggering an error when we first 
 cd rube/resources/qxlogin/source/class/qxlogin
 cp rube/resources/qxialib/NaviBack.js .
 ````
-Now edit `qxlogin/.../NaviBack.js` and change the class name to match our project:
+Now edit `qxlogin/.../NaviBack.js` and change the class name to match its relative location:
 ````
 qx.Class.define("qxlogin.NaviBack",
 { ...etc...
@@ -97,13 +96,13 @@ qx.Class.define("qxlogin.NaviBack",
      :qx-class js/qxlogin.NaviBack] ;; <-- override
     (label "<h1>Our first app!</h>")))
 ````
-And now we should see an error if we reload the page with the browser debug console open:
+And now we should see an error if we reload the page with the browser debug console open, because qooxdoo did not see our CLJS code specifying qxlogin.NaviBack:
 ````
 ERROR! qx-class-new> key class specified but nil Do we need a new qx class mention in Application.
 ````
-I need to tighten up that message, grammar and punctuation, but you might also wonder why the error does not mention the class name. From the above example, compilation to CLJS produces `:qx-class nil`.  Hence the sloppy message which should be "property :qx-class specified but value nil observed etc" leaving us guessing.
+I need to tighten up that message, grammar and punctuation, but you might also wonder why the error does not mention the class name NaviBack. From the above example, compilation to CLJS produces `:qx-class nil` so that information is lost to us. (We could preserve it with sufficient legerdemain, but the message itself will tell the experienced Qxia developer what they forgot to do, or what they misspelled.)
 
-Anyway, let us add a mention to Application.js and, if you like, add quite a few more class mentions to get them over with. Here is the list from the `hello_mobile` widget showcase:
+Anyway, let us add a mention to Application.js and, if you like, add quite a few more class mentions to get them over with. To be most efficient one would be more precise. Here is the list from the `hello_mobile` widget showcase:
 ````javascript
       qx.ui.mobile.page.Manager;
       qx.ui.mobile.page.NavigationPage;
@@ -200,17 +199,25 @@ and now we need to refer some more things in our namespace. Here is the whole sh
 ````
 Save that, confirm the auto-compile went OK, and reload the app in your browser.
 
-You should see the two new fields, but they are not doing much: leave them blank and you can still "Log In", even though we declared each to be required. Let us fix that with a new button definition:
+You should see the two new fields, but they are not doing much: leave them blank and you can still "Log In", even though we declared each to be required. Hunh?
+
+Welcome to qx.Mobile `form`s. They are actually non-UI widgets, making things tough on us Qxia internals developers. They also put validation under our control, not enforcing `:required true` until asked.
+
+Let us ask, in a new button definition:
 ````javascript
     (button "Login"
       :listeners {"tap" (fn [evt me]
-                          (let [login (qxme (fm! :login me))]
-                            (when (.validate login)
+                          (let [login (qxme (fget :login me))]
+                            (when (.validate login) ;; <-- we ask
                               (routing-get "/overview"))))})
 ````
 Now you should get prominent errors if you leave either field blank, and now we have recreated the qooxdoo starter app.
+
+Two quick notes:
++ The anonymous function expects two parameters, the event and `me`. In Qxia, by convention `me` will be the atom wrapping an actual qooxdoo instance found in the :qx-me property of the atom's map. How did *that* get passed to our handler? Qxia internals wrap all declared `:listeners` handlers in a true handler that injects `me` in the call to our handler.
++ `fget` is short for "family get". The first parent says for what name or type we are looking, the second parameter tells fget where to begin its search. `fget` is one function the Qxia/Cells developer must go to school on (especially to avoid infinite recursion blowing out the stack), but we will defer that seminar.
 ####Extra Credit
-Now let's have some fun, realistic or not. We start by making the password field a bit fancier, including giving it a name:
+Now let us have some dataflow fun, realistic or not. We start by making the password field a bit fancier, including giving it a name:
 ````javascript
 (qx-make ::qxty/m.PasswordField
          :name :p-word
@@ -225,30 +232,45 @@ Now let's have some fun, realistic or not. We start by making the password field
                        (let [new (.getData evt)]
                          (md-reset! me :value new)))})
 ````
-Until now we have not been moving the value from the qooxdoo widget to our Qxia CLJS wrapper, so we tend to that with a listener, ask that the changeValue event be fired on each keystroke (`liveUpdate`), and finally name the field :p-word.
+Until now we have not been moving the value from the qooxdoo widget to our Qxia CLJS wrapper, so we tend to that with a listener, ask that the changeValue event be fired on each keystroke (`:liveUpdate true`, a pure qooxdoo property), and finally name the field `:p-word`.
 
-And now the fun bit. Let's disable the login button if the password is blank:
+And now the fun bit. Let's disable the login button if the password is blank (and give it a name we will use shortly):
 ````javascript
     (button "Login"
+      :name :login-button
       :enabled (c? (pos? (count (md-get (fget :p-word me) :value))))
       :listeners...etc
 ````
-Now you can see the Login button enabled/disabled as you populate/clear the password.
+Now you can see the Login button enabled/disabled as you populate/clear the password. Things to note:
++ in a moment we will reduce that long expression retrieving the password's value to (f-val :p-word :value me), so do not despair the verbosity;
++ there is no explicit dependency management (we just cannot use a backdoor such as (:value @some-model-atom));
++ it may not jump out at us, but there is no need to worry even in our non-determinism about whether the :p-word instance exists when our `:enabled` rule fires: the `:kids` slot itself is rule-based. As the `fget` search asks for the `:kids` of a model they will get computed and initialized JIT*
++ I did not think it would work, either.
 
-We can also see widgets come and go based on other model state. Add this right after the `button`:
+We can also see widgets come and go based on other model state. First, please add this just before `make-login`:
+````bash
+(defn f-val [what slot where]
+  (let [it (fget what where)]
+    (assert it (str "cannot find " what " starting " where "in search of " slot))
+    (md-get it slot)))
+````
+That quick hack* will let us reduce the boilerplate as we add this right after the `button`:
 ````javascript
     (group []
-      (when-not (fval :log-in :enabled)
+      (when-not (f-val :login-button :enabled me)
         (label "We will enable the login button once you start the password"))
       (label (c? (str "I am thinking of a number: " (rand-int 1000)))))
 ````
-Note that the macro `group` wraps its body in a `c?` formula, so the dependency on the `enabled` slot triggers only the recalculation and regeneration of the `group` contents. You can observe that when you start typing: the hint disappears and the random number changes because a new label is created as well, but then as you continue typing the random number does not change because the enabled flag, although being recomputed on each keystroke, does not change (until the last character is deleted).
+* A better hack will be added to Qxia as a macro so we can optionally capture `me` from the lexical context.
 
-To see a less efficient alternative, add this group after the first:
+Note that the macro `group` wraps its body in a `c?` formula, so the dependency on the `enabled` slot triggers only the recalculation and regeneration of the `group` contents. You can observe that when you start typing: the hint disappears and the random number changes because a new label is created as well, but then as you continue typing the random number does not change because the enabled flag, although being recomputed on each keystroke, does not change (until the last character is deleted). And the other widgets live on unaffected.
+
+To see a less efficient alternative, add this almost identical group after the first:
 ````
     (group []
-      (when-not (pos? (count (fval :p-word :value))) ;; (fval :log-in :enabled)
+      (when-not (pos? (count (f-val :p-word :value me)))
         (label "We will enable the login button once you start the password"))
       (label (c? (str "I am thinking of a number: " (rand-int 1000)))))
 ````
-One nice thing here is that coding sensibly produces efficient dependencies: the hint about the button being enabled should be driven by the state of the enabled button. Similarly, a pseudo-rule such as `(if A B C)` will never depend on B and C simultaneously, but if we lose our functional style and code `(let [b B c C] (if A a b)` we will depend needlessly on B or C. I like how that works.
+One nice thing here is that coding sensibly produces efficient dependencies: the hint about the button being enabled should be driven by the state of the enabled button. Similarly, a pseudo-rule such as `(if A B C)` will never depend on B and C simultaneously, but if we lose our functional style and code `(let [b B c C] (if A a b)` we will depend needlessly on B or C. I have always gotten a kick out of Cells rewarding _style_.
+####
