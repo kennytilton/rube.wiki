@@ -28,7 +28,7 @@ This is not to say Javelin is not a mad cool library (it is). #2 above probably 
 
 If you are wondering how Qxia/Cells differs from ReactJS, Cells covers the model as well as the view. This entire [Algebra site](http://tiltonsalgebra.com) including the expert math engine is one big spreadsheet. In fact, with a few hundred lines of glue Cells can even connect the application with the database. Search [here](http://smuglispweeny.blogspot.com/2008/03/my-biggest-lisp-project.html) for "metaclass".
 
-I want to get on with [the Qxia/Cells preview](https://github.com/kennytilton/rube/wiki/Program-your-phone-in-five-minutes) so will end here with some other resources for those interested.
+I want to get on with [the Qxia/Cells preview](https://github.com/kennytilton/rube/wiki/Intro-1:----Program-your-phone-in-five-minutes) so will end here with some other resources for those interested.
 
 #### Some resources
 The original write-up, the Cells Manifesto: http://smuglispweeny.blogspot.com/2008/02/cells-manifesto.html
