@@ -25,7 +25,9 @@ You may have elected to trash the starting point in Application.js, so here it i
       this.getRouting().onGet("/", this._show, login);
       this.getRouting().onGet("/overview", this._show, overview);
 ````
-Not too bad, with much encapsulated in the login and overview class definitions. Two can play at that game, but with Qxia and Cells in general we need not be forever defining new classes. Instead, we compose with functions returning qooxdoo entities which get intelligently assembled by Qxia internals (which are quite simple if you choose to dig into the `observe` methods on the all-import `:kids` slot).
+Not too bad, with much encapsulated in the login and overview class definitions. Two can play at that game, but with Qxia and Cells in general we need not be forever defining new classes. Instead, we compose with functions returning stock* qooxdoo entities which get intelligently assembled by Qxia internals (which are quite simple if you choose to dig into the `observe` methods on the all-import `:kids` slot).
+
+> Note that one win from using Cells is that widgets are now an order of magnitude more re-usable, because different properties of different instances can be expressed with different rules and now, with Cells 4, different observers and change detectors. And in the land of Clojure* and Javascript we can define new properties for instances as we like.
 
 Please edit loginclj.cljs to contain this:
 ````javascript
