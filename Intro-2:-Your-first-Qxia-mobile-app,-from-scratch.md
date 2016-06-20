@@ -1,5 +1,5 @@
 
-If you are coming from the [previous exercise](https://github.com/kennytilton/rube/wiki/Program-your-phone-in-five-minutes) ...uh, the tag thing did not work out. Let's start over.
+If you are coming from the [previous exercise](https://github.com/kennytilton/rube/wiki/Intro-1:----Program-your-phone-in-five-minutes) ...uh, the tag thing did not work out. Let's start over.
 
 >Our objective: Over the next two sessions, recreate the qooxdoo mobile login screen example in pure ClojureScript. This first session is dedicated to the "hello, world" of seeing _our_ CLJS running on our mobile device atop the qooxdoo JS library and Cells. The next session will flesh out the actual login example.
 
