@@ -188,7 +188,7 @@ and now we need to refer some more things in our namespace delaration. Here is t
    [tiltontec.cell.core :refer [c-in]]
    [tiltontec.model.core
     :refer-macros [c?kids]
-    :refer [fm!]]
+    :refer [fm! md-reset!]]
    [tiltontec.qxia.types :as qxty]
    [tiltontec.qxia.base :refer [qxme]]
    [tiltontec.qxia.core
@@ -202,8 +202,7 @@ You should see the two new fields, but they are not doing much: leave them blank
 ````javascript
     (button "Login"
       :listeners {"tap" (fn [evt me]
-                          (let [login (qxme (fm! :login me))
-                                vmgr (.getValidationManager login)]
+                          (let [login (qxme (fm! :login me))]
                             (when (.validate login)
                               (routing-get "/overview"))))})
 ````
