@@ -206,5 +206,32 @@ You should see the two new fields, but they are not doing much: leave them blank
                             (when (.validate login)
                               (routing-get "/overview"))))})
 ````
-Now you should get prominent errors if you leave either field blank, and now we have recreated qooxdoo starter app.
+Now you should get prominent errors if you leave either field blank, and now we have recreated the qooxdoo starter app.
+####Extra Credit
+Now let's have some fun, realistic or not. We start by making the password field a bit fancier, including giving it a name:
+````javascript
+(qx-make ::qxty/m.PasswordField
+         :name :p-word
+         :label "Password"
+         :value (c-in nil)
+         :placeholder "Just type something"
+         :required true
+         :requiredInvalidMessage "Password is required"
+         :liveUpdate true
+         :listeners {"changeValue"
+                     (fn [evt me]
+                       (let [new (.getData evt)]
+                         (md-reset! me :value new)))})
+````
+Until now we have not been moving the value from the qooxdoo widget to our Qxia CLJS wrapper, so we tend to that with a listener, ask that the changeValue event be fired on each keystroke (`liveUpdate`), and finally name the field :p-word.
+
+And now the fun bit. Let's disable the login button if the password is blank:
+````javascript
+    (button "Login"
+      :enabled (c? (pos? (count (md-get (fm! :p-word me) :value))))
+      :listeners...etc
+````
+Now you can see the Login button enabled/disabled as you populate/clear the password.
+[more to come]
+
 [more RSN]
