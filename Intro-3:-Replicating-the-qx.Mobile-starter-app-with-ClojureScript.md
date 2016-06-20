@@ -1,7 +1,7 @@
 Welcome to part III of this introduction to programming a mobile device with ClojureScript and Cells. You need not have read [Part I](https://github.com/kennytilton/rube/wiki/Intro-1:----Program-your-phone-in-five-minutes), but [Part II](https://github.com/kennytilton/rube/wiki/Intro-2:-Your-first-Qxia-mobile-app,-from-scratch) is quite the prerequisite.
 
 ###Beyond "Hi, Mom!"
-Now that we have "Hi, Mom!" running on your mobile device (or just in your browser if you are content with that), let us do our best to faithfully recreate the starter app created provided by qooxdoo when we create (with `create-application`) a new mobile project.
+Now that we have "Hi, Mom!" running on your mobile device (or just in your browser if you are content with that), let us do our best to faithfully recreate the starter app provided by qooxdoo when we create (with `create-application`) a new mobile project.
 
 Again assuming you are continuing on from the prerequisite Part II, let us take a look around in the qooxdoo version. You may have elected to trash the starting point in `rube/resources/qxlogin/source/class/qxlogin/Application.js`, so here it is again:
 ````javascript
