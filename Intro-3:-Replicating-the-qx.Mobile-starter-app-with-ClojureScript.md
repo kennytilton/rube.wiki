@@ -290,4 +290,7 @@ mv i.bak index.html
 cordova build
 cordova run android
 ````
- 
+Works for me, but if you have problems please let me know and I will be happy to resolve them.
+
+Next up: iOS (and another crack at PhoneGap). This will mean (a) finding my MacBook and (b) starting from scratch since I have never used that for development. See you tomorrow.
+
