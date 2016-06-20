@@ -15,12 +15,13 @@ git clone https://github.com/kennytilton/rube.git
 ````
 From now on, where you see a path beginning `rube/...`, please understand that to mean `/path/to/where/you/cloned/rube`.
 #### A qx.Mobile widget for your browser
-Our first steps are incredibly easy. For me. We need to empower you in [qooxdoo mobile](http://manual.qooxdoo.org/5.0.1/pages/mobile/getting_started.html) and (optionally) [Cordova](https://cordova.apache.org/docs/en/latest/guide/cli/index.html) by having you follow those links and work through their excellent starter tutorials. 
+Our first steps are incredibly easy. For me. We need to empower you in [qooxdoo mobile](http://manual.qooxdoo.org/5.0.1/pages/mobile/getting_started.html) and (optionally) [Cordova](https://cordova.apache.org/docs/en/latest/guide/cli/index.html) or PhoneGap by having you follow those links and work through their excellent starter tutorials. 
 
-qooxdoo's is child's play if you already have Python installed and in your path. Cordova's almost killed me, but I am no Linux tooling fan. It is optional because one tests in a browser during development.
+qooxdoo's is child's play if you already have Python installed and in your path. Cordova's almost killed me, but I am no Linux tooling fan.  It is optional because one tests in a browser during development.
 
-Regarding Cordova, I can vouch only for the Android variant, but feel free to try the iOS variant and/or PhoneGap if that is how you roll. It might Just Work(tm). I will do so myself shortly and update this page accordingly when the results are in.
-#### Up to speed on qooxdoo and Cordova?
+###Update!
+I just dug out my MacBook and PhoneGap there went smoothly right thru running on my iPad, perhaps because I used their IDE.
+
 Now please execute the shell commands below.
 ````bash
 cd rube
