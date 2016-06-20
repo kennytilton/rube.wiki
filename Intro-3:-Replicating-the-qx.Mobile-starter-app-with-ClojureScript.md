@@ -240,13 +240,13 @@ We can also see widgets come and go based on other model state. Add this right a
         (label "We will enable the login button once you start the password"))
       (label (c? (str "I am thinking of a number: " (rand-int 1000)))))
 ````
-Note that the macro `group` wraps its body in a `c?` formula, so the dependency on the `enabled` slot triggers only the recalculation and regeneration of the `group` contents. That is one efficiency, and you might notice another: as we are adding/deleting characters to the password that widget decides each time if it is enabled, but only when it changes between true and false does the group redecide its contents as evidenced by the random number displayed changing.
+Note that the macro `group` wraps its body in a `c?` formula, so the dependency on the `enabled` slot triggers only the recalculation and regeneration of the `group` contents. You can observe that when you start typing: the hint disappears and the random number changes because a new label is created as well, but then as you continue typing the random number does not change because the enabled flag, although being recomputed on each keystroke, does not change (until the last character is deleted).
 
-To see the alternative, add this group after the first:
+To see a less efficient alternative, add this group after the first:
 ````
     (group []
       (when-not (pos? (count (fval :p-word :value))) ;; (fval :log-in :enabled)
         (label "We will enable the login button once you start the password"))
       (label (c? (str "I am thinking of a number: " (rand-int 1000)))))
 ````
-
+One nice thing here is that coding sensibly produces efficient dependencies: the hint about the button being enabled should be driven by the state of the enabled button. Similarly, a pseudo-rule such as `(if A B C)` will never depend on B and C simultaneously, but if we lose our functional style and code `(let [b B c C] (if A a b)` we will depend needlessly on B or C. I like how that works.
