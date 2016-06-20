@@ -181,24 +181,26 @@ We already have the login butoon. Above that, please add:
       :required true
       :requiredInvalidMessage "Password is required"))
 ````
-and now we need to refer some more things in our namespace delaration. Here is the whole shebang for your convenience:
+and now we need to refer some more things in our namespace delaration. Here is the whole shebang for your convenience (with a few extras we will be needing shortly):
 ````javascript
  (ns loginclj.core
   (:require
-   [tiltontec.cell.core :refer [c-in]]
+   [tiltontec.cell.core
+    :refer-macros [c?]
+    :refer [c-in]]
    [tiltontec.model.core
     :refer-macros [c?kids]
-    :refer [fm! md-reset!]]
+    :refer [fm! md-reset! md-get fget]]
    [tiltontec.qxia.types :as qxty]
-   [tiltontec.qxia.base :refer [qxme]]
+   [tiltontec.qxia.base  :refer [qxme]]
    [tiltontec.qxia.core
     :refer [routing-get qx-make button label text-field]]
    [tiltontec.qxia.macros
-    :refer-macros [navigation-page form]]))
+    :refer-macros [group hbox vbox navigation-page form]]))
 ````
 Save that, confirm the auto-compile went OK, and reload the app in your browser.
 
-You should see the two new fields, but they are not doing much: leave them blank and you can still "Log In" such as it is, even though we declared each to be required. Let us fix that with a new button definition:
+You should see the two new fields, but they are not doing much: leave them blank and you can still "Log In", even though we declared each to be required. Let us fix that with a new button definition:
 ````javascript
     (button "Login"
       :listeners {"tap" (fn [evt me]
@@ -228,10 +230,25 @@ Until now we have not been moving the value from the qooxdoo widget to our Qxia 
 And now the fun bit. Let's disable the login button if the password is blank:
 ````javascript
     (button "Login"
-      :enabled (c? (pos? (count (md-get (fm! :p-word me) :value))))
+      :enabled (c? (pos? (count (md-get (fget :p-word me) :value))))
       :listeners...etc
 ````
 Now you can see the Login button enabled/disabled as you populate/clear the password.
-[more to come]
 
-[more RSN]
+We can also see widgets come and go based on other model state. Add this right after the `button`:
+````javascript
+    (group []
+      (when-not (fval :log-in :enabled)
+        (label "We will enable the login button once you start the password"))
+      (label (c? (str "I am thinking of a number: " (rand-int 1000)))))
+````
+Note that the macro `group` wraps its body in a `c?` formula, so the dependency on the `enabled` slot triggers only the recalculation and regeneration of the `group` contents. That is one efficiency, and you might notice another: as we are adding/deleting characters to the password that widget decides each time if it is enabled, but only when it changes between true and false does the group redecide its contents as evidenced by the random number displayed changing.
+
+To see the alternative, add this group after the first:
+````
+    (group []
+      (when-not (pos? (count (fval :p-word :value))) ;; (fval :log-in :enabled)
+        (label "We will enable the login button once you start the password"))
+      (label (c? (str "I am thinking of a number: " (rand-int 1000)))))
+````
+
