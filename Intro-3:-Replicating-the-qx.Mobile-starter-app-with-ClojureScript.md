@@ -64,6 +64,7 @@ Some notes:
 + The two parameters to `navigation-page` become the title and end-point
 + `routing-get` hides just a few lines of boilerplate that take care of page navigation in the qooxdoo framework
 + `:showBackButton` and `:backButtonText` are navigation page properties passed straight through to qooxdoo
++ I do not mean to tell you my problems (as a Qxia developer) but if you check out tiltontec.qxia.widget.cljs you will find `qx-initialize` and `observe :kids` specialized on `m.NavigationPage`, ironing out some idiosyncracies in their assembly.
 
 If you have this running in a shell:
 ````bash
@@ -98,18 +99,44 @@ And now we should see an error if we reload the page with the browser debug cons
 ````
 ERROR! qx-class-new> key class specified but nil Do we need a new qx class mention in Application.
 ````
-(I need to tighten up the punctuation!)
+I need to tighten up that message, grammar and punctuation, but you might also wonder why the error does not mention the class name. What I find is that the compilation to CLJS produces from the above example `:qx-class nil`.  Hence the sloppy message which should be "property :qx-class specified but value nil observed etc" does not get the class name at run time to share with you.
 
-Ah, yes. We must add a simple mention of qxlogin.NaviBack to Application.js to get qooxdoo to load it. Please edit the interesting bit of Application.js to look like this:
+Anyway, let us add a mention to Application.js and, if you like, add quite a few more class mentions to get it over with. Here is the list from the `hello_mobile` widget showcase:
 ````javascript
-      qx.ui.mobile.page.Manager;
-      qx.ui.mobile.page.NavigationPage;
-      qxlogin.NaviBack;
-      loginclj.core.loginclj(this, this._show);
+      qx.ui.mobile.dialog.Popup;
+      qx.ui.mobile.dialog.Menu;
+      qx.ui.mobile.dialog.BusyIndicator;
+      qx.ui.mobile.form.Button;
+      qx.ui.mobile.form.NumberField;
+      qx.ui.mobile.form.TextField;
+      qx.ui.mobile.form.PasswordField;
+      qx.ui.mobile.form.Form;
+      qx.ui.mobile.form.CheckBox;
+      qx.ui.mobile.form.SelectBox;
+      qx.ui.mobile.form.Slider;
+      qx.ui.mobile.form.Group;
+      qx.ui.mobile.form.TextArea;
+      qx.ui.mobile.form.Title;
+      qx.ui.mobile.form.ToggleButton;
+      qx.ui.mobile.form.Row;
+      qx.ui.mobile.form.RadioGroup;
+      qx.ui.mobile.form.RadioButton;
+      qx.ui.mobile.embed.Html;
+      qx.ui.mobile.embed.Canvas;
+
+      qx.ui.mobile.form.renderer.Single;
+      qx.ui.mobile.container.Carousel;
+      qx.ui.mobile.container.Drawer;
+      qx.ui.mobile.container.Collapsible;
+      qx.ui.mobile.container.Scroll;
+      qx.ui.mobile.control.Picker;
 ````
-The good news is that as long as we are loading the source version we do not need to redo `./generate.py source` because that is loaded dynamically. We just have to remember to redo `./generate.py build` when it is time to test that and/or deploy to a device.
-####A proper (but still forgivng) login interface.
-[RSN]
+and now re-generate
+....bash
+./generate.py source
+````
+####A proper (but still forgiving) login interface.
+Now let us get more serious about the login
 
 You can view the definitions of the `login` and `overview` pages in, well, the `pages` subdirectory. Here is the beef from the login class:
 ````
@@ -133,35 +160,47 @@ You can view the definitions of the `login` and `overview` pages in, well, the `
       this.getContent().add(new qx.ui.mobile.form.renderer.Single(loginForm));
       this.getContent().add(loginButton);
 ````
-... and with Qxia we have:
+We already have the login butoon. Above that, please add:
+````Javascript
+     (form [][:name :login]
+       (text-field "Username"
+         :value (c-in nil)
+         :placeholder "Just type something"
+         :required true
+         :requiredInvalidMessage "Please share your user name")
 
-...and the Overview class:
+    (qx-make ::qxty/m.PasswordField
+      :label "Password"
+      :value (c-in nil)
+      :placeholder "Just type something"
+      :required true
+      :requiredInvalidMessage "Password is required"))
 ````
-  construct : function()
-  {
-    this.base(arguments);
-    this.setTitle("Overview");
-    this.setShowBackButton(true);
-    this.setBackButtonText("Back");
-  },
-
-
-  members :
-  {
-    // overridden
-    _initialize : function()
-    {
-      this.base(arguments);
-
-      this.getContent().add(new qx.ui.mobile.basic.Label("Your first app."));
-    },
-
-
-    // overridden
-    _back : function(triggeredByKeyEvent)
-    {
-      qx.core.Init.getApplication().getRouting().back();
-    }
-  }
+and now we need to refer some more things in our namespace delaration. Here is the whole shebang for your convenience:
+````javascript
+ (ns loginclj.core
+  (:require
+   [tiltontec.cell.core :refer [c-in]]
+   [tiltontec.model.core
+    :refer-macros [c?kids]
+    :refer [fm!]]
+   [tiltontec.qxia.types :as qxty]
+   [tiltontec.qxia.base :refer [qxme]]
+   [tiltontec.qxia.core
+    :refer [routing-get qx-make button label text-field]]
+   [tiltontec.qxia.macros
+    :refer-macros [navigation-page form]]))
 ````
+Save that, confirm the auto-compile went OK, and reload the app in your browser.
+
+You should see the two new fields, but they are not doing much: leave them blank and you can still "Log In" such as it is, even though we declared each to be required. Let us fix that with a new button definition:
+````javascript
+    (button "Login"
+      :listeners {"tap" (fn [evt me]
+                          (let [login (qxme (fm! :login me))
+                                vmgr (.getValidationManager login)]
+                            (when (.validate login)
+                              (routing-get "/overview"))))})
+````
+Now you should get prominent errors if you leave either field blank, and now we have recreated qooxdoo starter app.
 [more RSN]
