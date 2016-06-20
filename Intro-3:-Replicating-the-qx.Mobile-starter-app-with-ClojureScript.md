@@ -62,13 +62,13 @@ Some notes:
 + The two parameters to `navigation-page` become the title and end-point
 + `routing-get` hides just a few lines of boilerplate that take care of page navigation in the qooxdoo framework
 + `:showBackButton` and `:backButtonText` are navigation page properties passed straight through to qooxdoo
-+ I do not mean to tell you my problems (as a Qxia developer) but if you check out tiltontec.qxia.widget.cljs you will find `qx-initialize` and `observe :kids` specialized on `m.NavigationPage`, ironing out some idiosyncracies in their assembly.
++ I do not mean to tell you my problems (as a Qxia developer) but if you check out `tiltontec.qxia.widget.cljs` you will find `qx-initialize` and `observe :kids` specialized on `m.NavigationPage`, ironing out some idiosyncracies in their assembly.
 
 If you have this running in a shell:
 ````bash
 lein cljsbuild auto qxlogin
 ````
-...you can save the above, reload the source index.html in your browser and see that page one now has a "Login" button to take us to the overview page.
+...you can save the above, reload the source index.html in your browser and see that the first page now has a "Login" button to take us to the overview page.
 
 There we encounter a problem: we see the back button but it does not respond to clicks. You _can_ hit `backspace` and navigate back to the first page, but what is up with the clicking?
 #####The qooxdoo page `back` button does not respond to clicks
@@ -101,7 +101,7 @@ ERROR! qx-class-new> key class specified but nil Do we need a new qx class menti
 ````
 I need to tighten up that message, grammar and punctuation, but you might also wonder why the error does not mention the class name. From the above example, compilation to CLJS produces `:qx-class nil`.  Hence the sloppy message which should be "property :qx-class specified but value nil observed etc" leaving us guessing.
 
-Anyway, let us add a mention to Application.js and, if you like, add quite a few more class mentions to get it over with. Here is the list from the `hello_mobile` widget showcase:
+Anyway, let us add a mention to Application.js and, if you like, add quite a few more class mentions to get them over with. Here is the list from the `hello_mobile` widget showcase:
 ````javascript
       qx.ui.mobile.page.Manager;
       qx.ui.mobile.page.NavigationPage;
@@ -141,7 +141,7 @@ and now re-generate
 ./generate.py source
 ````
 ####A proper (but still forgiving) login interface.
-Now let us get more serious about the login
+Now let us get more serious about the login.
 
 You can view the definitions of the `login` and `overview` pages in, well, the `pages` subdirectory. Here is the beef from the login class:
 ````
@@ -165,23 +165,21 @@ You can view the definitions of the `login` and `overview` pages in, well, the `
       this.getContent().add(new qx.ui.mobile.form.renderer.Single(loginForm));
       this.getContent().add(loginButton);
 ````
-We already have the login butoon. Above that, please add:
+We already have the login button. Above that, please add:
 ````Javascript
-     (form [][:name :login]
-       (text-field "Username"
-         :value (c-in nil)
+   (form [][:name :login]
+      (text-field "Username"
          :placeholder "Just type something"
          :required true
          :requiredInvalidMessage "Please share your user name")
 
-    (qx-make ::qxty/m.PasswordField
+     (qx-make ::qxty/m.PasswordField
       :label "Password"
-      :value (c-in nil)
       :placeholder "Just type something"
       :required true
       :requiredInvalidMessage "Password is required"))
 ````
-and now we need to refer some more things in our namespace delaration. Here is the whole shebang for your convenience (with a few extras we will be needing shortly):
+and now we need to refer some more things in our namespace. Here is the whole shebang for your convenience (with a few extras we will be needing shortly):
 ````javascript
  (ns loginclj.core
   (:require
