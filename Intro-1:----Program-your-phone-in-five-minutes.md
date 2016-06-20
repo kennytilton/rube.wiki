@@ -350,7 +350,7 @@ Well, that was a bit more than I intended at the outset. But I have been through
 
 Hopefully with the above grounding the next exercise will be more fruitful.
 
-Ready to [build a mobile app from scratch](https://github.com/kennytilton/rube/wiki/Your-first-Qxia-mobile-app,-from-scratch) with ClojureScript and Qxia?
+Ready to [build a mobile app from scratch](https://github.com/kennytilton/rube/wiki/Intro-3:-Replicating-the-qx.Mobile-starter-app-with-ClojureScript) with ClojureScript and Qxia?
 
 
 
