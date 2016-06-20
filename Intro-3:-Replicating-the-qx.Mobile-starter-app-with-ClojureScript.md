@@ -232,7 +232,10 @@ Now let us have some dataflow fun, realistic or not. We start by making the pass
                        (let [new (.getData evt)]
                          (md-reset! me :value new)))})
 ````
-Until now we have not been moving the value from the qooxdoo widget to our Qxia CLJS wrapper, so we tend to that with a listener, ask that the changeValue event be fired on each keystroke (`:liveUpdate true`, a pure qooxdoo property), and finally name the field `:p-word`.
+Until now we have not been moving the value from the qooxdoo widget to our Qxia CLJS wrapper. Next we:
++ tend to that now with a changeValue listener;
++ ask that the changeValue event be fired on each keystroke (`:liveUpdate true`, a pure qooxdoo property); and
++ name the field `:p-word`.
 
 And now the fun bit. Let's disable the login button if the password is blank (and give it a name we will use shortly):
 ````javascript
@@ -242,10 +245,10 @@ And now the fun bit. Let's disable the login button if the password is blank (an
       :listeners...etc
 ````
 Now you can see the Login button enabled/disabled as you populate/clear the password. Things to note:
-+ in a moment we will reduce that long expression retrieving the password's value to (f-val :p-word :value me), so do not despair the verbosity;
-+ there is no explicit dependency management (we just cannot use a backdoor such as (:value @some-model-atom));
++ in a moment we will reduce that long expression retrieving the password's value to (f-val :p-word :value me). We could have done that sooner but I have trouble with tutorials that hide moving parts too soon;
++ there is no explicit dependency management (as long as we do not bypass md-get with the backdoor (:value @some-model-atom));
 + it may not jump out at us, but there is no need to worry even in our non-determinism about whether the :p-word instance exists when our `:enabled` rule fires: the `:kids` slot itself is rule-based. As the `fget` search asks for the `:kids` of a model they will get computed and initialized JIT*
-+ I did not think it would work, either.
++ * I did not think it would work, either.
 
 We can also see widgets come and go based on other model state. First, please add this just before `make-login`:
 ````bash
@@ -254,14 +257,14 @@ We can also see widgets come and go based on other model state. First, please ad
     (assert it (str "cannot find " what " starting " where "in search of " slot))
     (md-get it slot)))
 ````
-That quick hack* will let us reduce the boilerplate as we add this right after the `button`:
+That quick hack* will let us reduce the boilerplate as we add this demonstration widgetry right after the `button`:
 ````javascript
     (group []
       (when-not (f-val :login-button :enabled me)
         (label "We will enable the login button once you start the password"))
       (label (c? (str "I am thinking of a number: " (rand-int 1000)))))
 ````
-* A better hack will be added to Qxia as a macro so we can optionally capture `me` from the lexical context.
+* A better hack will soon be added to Qxia as a macro so we can optionally capture `me` from the lexical context. 
 
 Note that the macro `group` wraps its body in a `c?` formula, so the dependency on the `enabled` slot triggers only the recalculation and regeneration of the `group` contents. You can observe that when you start typing: the hint disappears and the random number changes because a new label is created as well, but then as you continue typing the random number does not change because the enabled flag, although being recomputed on each keystroke, does not change (until the last character is deleted). And the other widgets live on unaffected.
 
@@ -272,5 +275,19 @@ To see a less efficient alternative, add this almost identical group after the f
         (label "We will enable the login button once you start the password"))
       (label (c? (str "I am thinking of a number: " (rand-int 1000)))))
 ````
-One nice thing here is that coding sensibly produces efficient dependencies: the hint about the button being enabled should be driven by the state of the enabled button. Similarly, a pseudo-rule such as `(if A B C)` will never depend on B and C simultaneously, but if we lose our functional style and code `(let [b B c C] (if A a b)` we will depend needlessly on B or C. I have always gotten a kick out of Cells rewarding _style_.
-####
+One nice thing here is that coding sensibly produces efficient dependencies: the hint about the button being enabled should be driven by the state of the enabled button, not the amount of text somewhere; what if the enabled rule got more interesting and pulled in other dependencies?
+> Similarly, a rule such as `(if A B C)` where A, B, and C are Cells will never depend on B and C simultaneously, but if we lose our functional style and code `(let [b B c C] (if A a b)` we will depend needlessly on B or C. I have always gotten a kick out of Cells rewarding _style_.
+
+####Back to our regularly scheduled mobile app
+Let us see if it still runs on our Android device:
+````bash
+cd rube/resources/qxlogin
+./generate.py build
+cd rube/mylogin/www
+mv index.html i.bak
+rsync -r ../../resources/qxlogin/build/* .
+mv i.bak index.html
+cordova build
+cordova run android
+````
+ 
