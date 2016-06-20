@@ -14,7 +14,7 @@ Before diving in, some Jekyll & Hyde disclaimers to help you decide if you want 
 * _Jekyll:_ Issues aside, Qxia seems OK on the preview app we will be seeing shortly
 * _Hyde:_ I am just hacking and slashing at Qxia to give Cells a stage on which to show its stuff, and will look at wrapping ReactJs or extending an existing Clojure+ReactJS solution to see if Cells is better off extending one of those. But Qxia will get its own Git repo/Clojar and further development if my public demands it
 * _Jekyll:_ I think I can get you programming your cell phone in fifteen minutes (if you have Cordova already installed). The headline says five but you are developer, you know how it goes
-* _Hyde:_ I have only done Cordova+Android. PhoneGap did not roll over for me where Cordova did. iOS is up next on my do list.
+* _Hyde:_ I have only done Cordova+Android. PhoneGap did not roll over for me where Cordova did. iOS is up next on my do list. [Update: piece of cake: PhoneGap+iOS+Qxia now running on my iPad.]
 
 OK, let us begin. I expect to be bashing away at the code and breaking things steadily, so the plan is to tag commits as I go and then reference them in prominent headers. You can check them out as you go if you get lost trying to follow my instructions.
 
