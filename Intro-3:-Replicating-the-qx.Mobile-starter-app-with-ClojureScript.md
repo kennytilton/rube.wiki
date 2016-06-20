@@ -292,3 +292,6 @@ Works for me, but if you have problems please let me know and I will be happy to
 
 Next up: iOS (and another crack at PhoneGap). This will mean (a) finding my MacBook and (b) starting from scratch since I have never used that for development. See you tomorrow.
 
+[Update: Or this afternoon. I went with the PhoneGap IDE on Mac OS X, copied over the assets from the Cordova WWW directory on a USB stick, and it Just Worked(tm).]
+
+
