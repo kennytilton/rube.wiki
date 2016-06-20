@@ -1,5 +1,5 @@
 Welcome to part III of this introduction to programming a mobile device with ClojureScript and Cells.
-##Warning: This section not yet proof-read! (Today, though.)
+
 You need not have read [Part I](https://github.com/kennytilton/rube/wiki/Intro-1:----Program-your-phone-in-five-minutes), but [Part II](https://github.com/kennytilton/rube/wiki/Intro-2:-Your-first-Qxia-mobile-app,-from-scratch) is quite the prerequisite.
 
 ###Beyond "Hi, Mom!"
