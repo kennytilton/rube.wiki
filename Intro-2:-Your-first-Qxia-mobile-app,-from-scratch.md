@@ -7,7 +7,7 @@ In qooxdoo one builds applications by defining custom classes. (They have their 
 
 > * Spoiler alert: the prototype model of Javascript makes object reuse a lot easier (need a special property/slot for a standard widget? Just add it.), but Cells goes even further by letting us specify property/slot-specific formulas, observers, and even `changed?` tests _per instance_.
  
-Qxia is a qooxdoo wrapper masking that excellent library's quirks and procedural orientation, as well as leveraging the expressiveness of the ClojureScript version of Cells. It has now been spun off into its own [Qxia repository](https://github.com/kennytilton/qxia) where development and documentation will continue, but the `tiltontec.qxia.*
+Qxia is a qooxdoo wrapper masking that excellent library's quirks and procedural orientation, as well as leveraging the expressiveness of the ClojureScript version of Cells. It has now been spun off into its own [Qxia repository](https://github.com/kennytilton/qxia) where development and documentation will continue, but the time-frozen primordial version of the `tiltontec.qxia.*` source will live on here until the introductory demo/doc has been moved to the Qxia repo.
 
 > Pro tip: we will be bouncing around between three projects, Cordova, qooxdoo, and our CLJS app. I have terminals dedicated to each, all under Ubuntu `byobu` with mnemonic screen names (`control-a comma`) "mylogin" (or "cordova"), "qxlogin", and "lein" (and others).
 
