@@ -113,8 +113,6 @@ Anyway, this is one possible error we can get if we forget to maintain `config.j
 
       "environment" :...etc 
 ````
-let us add a mention to Application.js and, if you like, add quite a few more class mentions to get them over with. To be most efficient one would be more precise. 
-
 and now re-generate
 ````bash
 ./generate.py source
