@@ -223,7 +223,7 @@ And now the fun bit. Let's disable the login button if the password is blank (an
 ````
 Now you can see the Login button enabled/disabled as you populate/clear the password. Things to note:
 + in a moment we will reduce that long expression retrieving the password's value to (f-val :p-word :value me). We could have done that sooner but I have trouble with tutorials that hide moving parts too soon;
-+ there is no explicit dependency management (as long as we do not bypass md-get with the backdoor (:value @some-model-atom));
++ there is no explicit dependency management. Dependencies are identified automatically (as long as we do not bypass md-get with the backdoor (:value @some-model-atom));
 + it may not jump out at us, but there is no need to worry even in our non-determinism about whether the :p-word instance exists when our `:enabled` rule fires: the `:kids` slot itself is rule-based. As the `fget` search asks for the `:kids` of a model they will get computed and initialized JIT*
 + * I did not think it would work, either.
 
