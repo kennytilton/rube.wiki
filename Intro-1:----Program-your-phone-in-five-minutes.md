@@ -183,9 +183,7 @@ The formula for `css-class` runs, settles on a new value ("mild" at first given 
   background-color: forestgreen;
 }
 ````
-Simple, right? Nope:
-
-How did recalculating a property actually change the css applied to our canvas? Enter observers, via the `observe` multi-method specialized on the model property name and model type:
+Simple, right? Okay, no: how did recalculating a property actually change the css applied to our canvas? Enter observers, via the `observe` multi-method specialized on the model property name and model type:
 ````javascript
 (defmethod observe [:css-class ::qxty/qx.Object]
   [_ me new old _]
