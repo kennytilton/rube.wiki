@@ -5,7 +5,7 @@ If you are coming from the [previous exercise](https://github.com/kennytilton/ru
 
 In qooxdoo one builds applications by defining custom classes. (They have their own nifty OOP hack.) We instead will write ClojureScript that dynamically assembles standard qooxdoo widgets*, assisted by Qxia.
 
-> * Spoiler alert: the prototype model of Javascript makes object reuse a lot easier (need a special property/slot for a standard widget? Just add it.), but Cells goes even further by letting us property/slot-specific formulas, observers, and even `changed?` tests.
+> * Spoiler alert: the prototype model of Javascript makes object reuse a lot easier (need a special property/slot for a standard widget? Just add it.), but Cells goes even further by letting us specify property/slot-specific formulas, observers, and even `changed?` tests _per instance_.
  
 Qxia is a qooxdoo wrapper masking that excellent library's quirks and procedural orientation, as well as leveraging the expressiveness of the ClojureScript version of Cells. It has now been spun off into its own [Qxia repository](https://github.com/kennytilton/qxia) where development and documentation will continue, but the `tiltontec.qxia.*
 
