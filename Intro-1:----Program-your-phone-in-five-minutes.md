@@ -333,9 +333,9 @@ Too easy? But there is that `with-integrity` pixie dust again. What gives?
 First, "integrity" is a callback (in the standup comedy sense) to what I called "data integrity" in [the Cells Manifesto](http://smuglispweeny.blogspot.com/2008/02/cells-manifesto.html), which I reprise here:
 
 #### Data Integrity
-When application code assigns to some input cell X, the Cells engine guarantees:
-* recomputation exactly once of all and only state affected by the change to X, directly or indirectly through some intermediate cell. Note that if A depends on B, and B depends on X, when B gets recalculated it may come up with the same value as before. In this case A is not considered to have been affected by the change to X and will not be recomputed.
-* recomputations, when they read other cells, must see only values current with the new value of X. Example: if A depends on B and X, and B depends on X, when X changes and A reads B and X to compute a new value, B must return a value recomputed from the new value of X.
+When conventional application code assigns a new value to some input cell X, the Cells engine guarantees:
+* recomputation exactly once of exactky that state affected by the change to X, directly or indirectly through some intermediate cell. Note that if A depends on B, and B depends on X, when B gets recalculated it may come up with the same value as before. In this case A is not considered to have been "affected" by the change to X and will not be recomputed.
+* recomputations, when they read other cells, will see only values which are current with the new value of X. Example: if A depends on B and X, and B depends on X, when X changes A will be recomputed only once and will see a value for B already recomputed from the new value of X.
 * similarly, observers must see only values current with the new value of X; and
 * a corollary: should an observer change a cell Y, all the above must happen with values current not just with X but also with the value of Y _prior to the change to Y_.
 * observer code must see only values current with X and not any values current with some _subsequent_ change to Y made by an observer
