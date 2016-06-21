@@ -75,7 +75,7 @@ If you have played with the qooxdoo starter app in the web test mode, you might 
 
 But hey, what is open source for? I copied their hack into a clone called NaviBack.js and got on with my life.
 
-Here is how you can do the same (deliberately triggering an error when we first load the new page just to get used to the error):
+Here is how you can do the same (_deliberately triggering an error_ when we first load the new page just to get used to the error):
 ````bash
 cd rube/resources/qxlogin/source/class/qxlogin
 cp rube/resources/qxialib/NaviBack.js .
@@ -100,41 +100,21 @@ ERROR! qx-class-new> key class specified but nil Do we need a new qx class menti
 ````
 I need to tighten up that message, grammar and punctuation, but you might also wonder why the error does not mention the class name NaviBack. From the above example, compilation to CLJS produces `:qx-class nil` so that information is lost to us. (We could preserve it with sufficient legerdemain, but the message itself will tell the experienced Qxia developer what they forgot to do, or what they misspelled.)
 
-Anyway, let us add a mention to Application.js and, if you like, add quite a few more class mentions to get them over with. To be most efficient one would be more precise. Here is the list from the `hello_mobile` widget showcase:
-````javascript
-      qx.ui.mobile.page.Manager;
-      qx.ui.mobile.page.NavigationPage;
-      qxlogin.NaviBack;
+Anyway, this is one possible error we can get if we forget to maintain `config.json` when bringing new classes into play. Please edit `rube/resources/qxlogin/config.json` and make another entry in the `=include` property of the `mobile-common` entry:
+````json
+    "mobile-common" :
+    {
+      "=include" :
+      [
+        "${APPLICATION}.Application"
+        , "qx.ui.mobile.*"
+        , "qxlogin.NaviBack" // <---- insert 
+      ],
 
-      qx.ui.mobile.dialog.Popup;
-      qx.ui.mobile.dialog.Menu;
-      qx.ui.mobile.dialog.BusyIndicator;
-      qx.ui.mobile.form.Button;
-      qx.ui.mobile.form.NumberField;
-      qx.ui.mobile.form.TextField;
-      qx.ui.mobile.form.PasswordField;
-      qx.ui.mobile.form.Form;
-      qx.ui.mobile.form.CheckBox;
-      qx.ui.mobile.form.SelectBox;
-      qx.ui.mobile.form.Slider;
-      qx.ui.mobile.form.Group;
-      qx.ui.mobile.form.TextArea;
-      qx.ui.mobile.form.Title;
-      qx.ui.mobile.form.ToggleButton;
-      qx.ui.mobile.form.Row;
-      qx.ui.mobile.form.RadioGroup;
-      qx.ui.mobile.form.RadioButton;
-      qx.ui.mobile.embed.Html;
-      qx.ui.mobile.embed.Canvas;
-
-      qx.ui.mobile.form.renderer.Single;
-      qx.ui.mobile.container.Carousel;
-      qx.ui.mobile.container.Drawer;
-      qx.ui.mobile.container.Collapsible;
-      qx.ui.mobile.container.Scroll;
-      qx.ui.mobile.control.Picker;
-      loginclj.core.loginclj(this, this._show);
+      "environment" :...etc 
 ````
+let us add a mention to Application.js and, if you like, add quite a few more class mentions to get them over with. To be most efficient one would be more precise. 
+
 and now re-generate
 ````bash
 ./generate.py source
