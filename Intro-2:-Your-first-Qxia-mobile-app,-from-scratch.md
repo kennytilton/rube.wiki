@@ -1,11 +1,13 @@
 
 If you are coming from the [previous exercise](https://github.com/kennytilton/rube/wiki/Intro-1:----Program-your-phone-in-five-minutes) ...uh, the tag thing did not work out. Let's start over.
 
->Our objective: Over the next two sessions, recreate the qooxdoo mobile login screen example in pure ClojureScript. This first session is dedicated to the "hello, world" of seeing _our_ CLJS running on our mobile device atop the qooxdoo JS library and Cells. The next session will flesh out the actual login example.
+>Our objective: Over the next two sessions, to recreate the qooxdoo mobile login screen example in pure ClojureScript. This first session is dedicated to the "hello, world" of seeing _our_ CLJS running on our mobile device atop the qooxdoo JS library and Cells. The next session will flesh out the actual login example.
 
-In qooxdoo one builds applications by defining custom classes. (They have their own nifty OOP hack.) We instead will write ClojureScript that dynamically assembles standard qooxdoo widgets, assisted by Qxia.
+In qooxdoo one builds applications by defining custom classes. (They have their own nifty OOP hack.) We instead will write ClojureScript that dynamically assembles standard qooxdoo widgets*, assisted by Qxia.
 
-Qxia is a qooxdoo wrapper masking that excellent library's quirks and procedural orientation, as well as leveraging the expressiveness of the ClojureScript version of Cells. For now Qxia is just a directory within Rube. If we choose to continue with Qxia it will get its own repo.
+> * Spoiler alert: the prototype model of Javascript makes object reuse a lot easier (need a special property/slot for a standard widget? Just add it.), but Cells goes even further by letting us property/slot-specific formulas, observers, and even `changed?` tests.
+ 
+Qxia is a qooxdoo wrapper masking that excellent library's quirks and procedural orientation, as well as leveraging the expressiveness of the ClojureScript version of Cells. It has now been spun off into its own [Qxia repository](https://github.com/kennytilton/qxia) where development and documentation will continue, but the `tiltontec.qxia.*
 
 > Pro tip: we will be bouncing around between three projects, Cordova, qooxdoo, and our CLJS app. I have terminals dedicated to each, all under Ubuntu `byobu` with mnemonic screen names (`control-a comma`) "mylogin" (or "cordova"), "qxlogin", and "lein" (and others).
 
