@@ -214,6 +214,7 @@ Now you should get prominent errors if you leave either field blank, and now we 
 Two quick notes:
 + The anonymous function expects two parameters, the event and `me`. In Qxia, by convention `me` will be the atom wrapping an actual qooxdoo instance found in the :qx-me property of the atom's map. How did *that* get passed to our handler? Qxia internals wrap all declared `:listeners` handlers in a true handler that injects `me` in the call to our handler.
 + `fget` is short for "family get". The first parameter specifies for what name or type we are looking, the second parameter tells fget where to begin its search. `fget` is one function the Qxia/Cells developer must go to school on (especially to avoid infinite recursion blowing out the stack), but we will defer that seminar.
+
 ####Extra Credit
 Now let us have some dataflow fun, realistic or not. We start by making the password field a bit fancier, including giving it a name:
 ````javascript
@@ -230,10 +231,10 @@ Now let us have some dataflow fun, realistic or not. We start by making the pass
                        (let [new (.getData evt)]
                          (md-reset! me :value new)))})
 ````
-Until now we have not been moving the value from the qooxdoo widget to our Qxia CLJS wrapper. Next we:
-+ tend to that now with a changeValue listener;
-+ ask that the changeValue event be fired on each keystroke (`:liveUpdate true`, a pure qooxdoo property); and
-+ name the field `:p-word`.
+About that code:
++ Until now we have not been moving the value from the qooxdoo widget to our Qxia CLJS wrapper. The changeValue listener sees to that using the API to kick off propagation of the change;
++ `:liveUpdate true` requests a `changeValue` event for each keystroke; and
++ we name the field `:p-word`.
 
 And now the fun bit. Let's disable the login button if the password is blank (and give it a name we will use shortly):
 ````javascript
@@ -292,6 +293,6 @@ Works for me, but if you have problems please let me know and I will be happy to
 
 Next up: iOS (and another crack at PhoneGap). This will mean (a) finding my MacBook and (b) starting from scratch since I have never used that for development. See you tomorrow.
 
-[Update: Or this afternoon. I went with the PhoneGap IDE on Mac OS X, copied over the assets from the Cordova WWW directory on a USB stick, and it Just Worked(tm).]
+[Update: Or this afternoon. I went with the PhoneGap IDE on Mac OS X, copied over the assets from the Cordova WWW directory on a USB stick, and It Just Worked(tm).]
 
 
