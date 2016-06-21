@@ -147,8 +147,10 @@ Why do we do that?
 1. qooxdoo's `generate.py` (source or build) decides which classes to include in its output by examining our static source. 
 1. We dynamic language folk do not play static source.
 1. So we will reference classes on the fly and not find them.
-1. This new entry will make clear to generate.py our intentions and pull all the qooxdoo mobile classes into our builds. (You can list individually the exact ones you plan to use to get slightly smaller builds, but if you forget to add a new class when you decide to use it you might get inscrutable runtime errors involving "null".)
+1. This new entry will make clear to generate.py our intentions and pull all the qooxdoo mobile classes into our builds.
 1. QED
+
+[Instead of `qx.ui.mpbile.*` you can list individually the individual ones you plan to use. That will produce slightly smaller builds, but if you forget to add a new class when you decide to use it in your code you might get inscrutable runtime errors involving "null".]
 
 Let us confirm that we have broken things:
 ````bash
