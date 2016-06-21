@@ -199,7 +199,7 @@ Save that, confirm the auto-compile went OK, and reload the app in your browser.
 
 You should see the two new fields, but they are not doing much: leave them blank and you can still "Log In", even though we declared each to be required. Hunh?
 
-Welcome to qx.Mobile `form`s. They are actually non-UI widgets, making things tough on us Qxia internals developers. They also put validation under our control, not enforcing `:required true` until asked.
+Welcome to the qx.Mobile `form`. They are actually non-UI widgets, making things tough on us Qxia internals developers. They also put validation under our control, not enforcing `:required true` until asked.
 
 Let us ask, in a new button definition:
 ````javascript
@@ -213,7 +213,7 @@ Now you should get prominent errors if you leave either field blank, and now we 
 
 Two quick notes:
 + The anonymous function expects two parameters, the event and `me`. In Qxia, by convention `me` will be the atom wrapping an actual qooxdoo instance found in the :qx-me property of the atom's map. How did *that* get passed to our handler? Qxia internals wrap all declared `:listeners` handlers in a true handler that injects `me` in the call to our handler.
-+ `fget` is short for "family get". The first parent says for what name or type we are looking, the second parameter tells fget where to begin its search. `fget` is one function the Qxia/Cells developer must go to school on (especially to avoid infinite recursion blowing out the stack), but we will defer that seminar.
++ `fget` is short for "family get". The first parameter specifies for what name or type we are looking, the second parameter tells fget where to begin its search. `fget` is one function the Qxia/Cells developer must go to school on (especially to avoid infinite recursion blowing out the stack), but we will defer that seminar.
 ####Extra Credit
 Now let us have some dataflow fun, realistic or not. We start by making the password field a bit fancier, including giving it a name:
 ````javascript
