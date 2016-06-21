@@ -136,7 +136,7 @@ Anyway, let us add a mention to Application.js and, if you like, add quite a few
       loginclj.core.loginclj(this, this._show);
 ````
 and now re-generate
-....bash
+````bash
 ./generate.py source
 ````
 ####A proper (but still forgiving) login interface.
