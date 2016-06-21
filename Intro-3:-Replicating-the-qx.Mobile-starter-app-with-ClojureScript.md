@@ -101,7 +101,7 @@ ERROR! qx-class-new> key class specified but nil Do we need a new qx class menti
 I need to tighten up that message, grammar and punctuation, but you might also wonder why the error does not mention the class name NaviBack. From the above example, compilation to CLJS produces `:qx-class nil` so that information is lost to us. (We could preserve it with sufficient legerdemain, but the message itself will tell the experienced Qxia developer what they forgot to do, or what they misspelled.)
 
 Anyway, this is one possible error we can get if we forget to maintain `config.json` when bringing new classes into play. Please edit `rube/resources/qxlogin/config.json` and make another entry in the `=include` property of the `mobile-common` entry:
-````json
+````
     "mobile-common" :
     {
       "=include" :
