@@ -126,8 +126,6 @@ rube/resources/qxlogin/source/class/qxlogin/Application.js
 ````
 Delete that code (or comment it out to make falling back for sanity checks easier) and replace it with this code. btw, this temporarily breaks our app, so do not try building/testing for a while:
 ````javascript
-      qx.ui.mobile.page.Manager;
-      qx.ui.mobile.page.NavigationPage;
       loginclj.core.loginclj(this, this._show);
 ````
 [Yeah, if we made the `show` function public we could just pass in `this` the app, but I usually do not get fancy like that this early on.]
