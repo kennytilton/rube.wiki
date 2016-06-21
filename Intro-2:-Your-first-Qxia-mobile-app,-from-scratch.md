@@ -132,17 +132,25 @@ Delete that code (or comment it out to make falling back for sanity checks easie
 ````
 [Yeah, if we made the `show` function public we could just pass in `this` the app, but I usually do not get fancy like that this early on.]
 
-What is up with the first two lines above? 
+Now please edit `rube/resources/qxlogin/config.json` and add `qx.ui.mobile.*` to the `mobile-common` "=include" property:
+````
+    "mobile-common" :
+    {
+      "=include" :
+      [
+        "${APPLICATION}.Application"
+        , "qx.ui.mobile.*"  // <----------- add this
+      ],
+
+      "environment" : .... etc 
+````
+Why do we do that? 
 
 1. qooxdoo's `generate.py` (source or build) decides which classes to include in its output by examining our static source. 
 1. We dynamic language folk do not play static source.
 1. So we will reference classes on the fly and not find them.
-1. Because `generate.py` did not see us using them in static source. 
-1. Explaining the first two lines (in static source Application.js) which make clear to generate.py our intentions.
+1. This new entry will make clear to generate.py our intentions and pull all the qooxdoo mobile classes into our builds. (You can list individually the exact ones you plan to use to get slightly smaller builds, but if you forget to add a new class when you decide to use it you might get inscrutable runtime errors involving "null".)
 1. QED
-
-> For fun, after things are working, comment those lines out and re-generate.py so you get used to the resulting error (which will likely be highly inscrutable and about `null`). It will come up when on a rare occasion you decide to use a new qooxdoo class and forget to add a mention thereof to Application.js.
-> ps. My working code lists dozens of classes in my Application.js. The configuration of qooxdoo's generator offers [promising options](http://qooxdoo.readthedocs.io/en/latest/pages/tool/generator/generator_config_articles.html) in re avoiding that, but I have not been able to make any of them work more simply than just listing classes in Application.js as we decide to use them.
 
 Let us confirm that we have broken things:
 ````bash
