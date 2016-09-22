@@ -66,7 +66,7 @@ rsync -r ../../resources/qxlogin/build/* .
 
 OK, the mylogin Cordova project now has the qxlogin app, but we trashed the Cordova index.html along the way so we have to recover a bit of it.
 
-Edit `rube/loginclj/www/index.html` and add this script tag to the `<head>` section:
+Edit `rube/mylogin/www/index.html` and add this script tag to the `<head>` section:
 ````html
 <script type="text/javascript" charset="utf-8" src="cordova.js"></script>
 ````
@@ -254,9 +254,9 @@ Modify source/index.html to load our CLJS-originated code by adding this to the 
 ````
 ...and now build our qooxdoo _source_ variant of the app:
 ````bash
-.\generate.py source
+./generate.py source
 ````
-Open index.html in your browser, and confirm that we have _almost_ programmed mobile from CLJS.
+Open rube/resources/qxlogin/source/index.html in your browser, and confirm that we have _almost_ programmed mobile from CLJS.
 #### Mobile CLJS Rizing
 It is just "Hi, Mom!" and just a so-called development "source" build by qooxdoo, but we wrote it in ClojureScript and can see it in a browser. And once I get this far it I never have a problem completing the journey and running my project on my Android device. 
 
