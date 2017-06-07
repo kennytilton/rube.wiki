@@ -35,8 +35,4 @@ The original write-up, the Cells Manifesto: http://smuglispweeny.blogspot.com/20
 
 The first Clojure version, with a hefty tutorial read-me: https://github.com/kennytilton/its-alive That is highly recommended for those interested in an in-depth look at Cells.
 
-The first Clojurescript version: https://github.com/kennytilton/modeller -- a hot mess but with Figwheel and a Web sample via Sablono. A tip of the hat to Bruce Haumann for the "Hello Seymore" lein-figwheel quick start I worked from: https://github.com/bhauman/lein-figwheel/wiki/Quick-Start
-
-Another tip of the hat to Andrew Vida for a huge leg up on testing via PhantomJS: http://blog.testdouble.com/posts/2015-10-12-configure-leiningen-for-clojurescript-and-clojure-testing.html
-
 And I guess a double tip of the hat to the makers of Clojurescript for achieving so much portability. 
