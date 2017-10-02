@@ -15,7 +15,7 @@ ie, We laugh at Rube Goldberg Machines...
 
 Qxia applies Rube (ne Cells) abstract modelling to the qooxdoo mobile JS library so we can build mobile apps with the support of the expressiveness and simplicity of the dataflow model.
 
-If like me you hate reading you might want to continue with [the Qxia/Cells preview](https://github.com/kennytilton/rube/wiki/Program-your-phone-in-five-minutes) in which we see how Cells programming works in the context of programming your phone.
+If like me you hate reading you might want to continue with [the Qxia/Cells preview](https://github.com/kennytilton/rube/wiki/Intro-1:----Program-your-phone-in-five-minutes) in which we see how Cells programming works in the context of programming your phone.
 
 If you are curious about how Cells differs from "lifting" FRP such as [FrTime](http://docs.racket-lang.org/frtime/) and (closer to home) [Hoplon/Javelin](https://github.com/hoplon/javelin), here are a few differences I think I have right after some testing:
 
